@@ -1,0 +1,236 @@
+﻿@using Model
+@using eStream.Models
+@using eStream.Common.CommonClass
+@using eStream.Common.CommonObject
+<style>
+    .modal-body {
+        background-color: #f3f3f4 !important;
+    }
+
+    .w80 {
+        width: 80% !important;
+    }
+</style>
+@{
+    var live = ViewData["live"] as Live;
+    UserInfoBO user = SessionManager.GetUserInfoBO();
+    string unitName = user.UnitName;
+    int unitID = user.UnitLevel == GlobalConstant.UNIT_TYPE_PROVINCE ? 0 : user.UnitID.Value;
+    var listSourceType = GlobalCommon.PlayingSourceTypes(live.PlayType);
+}
+@using (Ajax.BeginForm("ListPlayingSources", "Live", new AjaxOptions
+{
+    HttpMethod = "post",
+    UpdateTargetId = "divGridSource"
+}, new { id = "frmSearchSource" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="modal-dialog modal-lg w80">
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="ibox-title">
+                <h5>Cấu hình nguồn phát</h5>
+                <div class="ibox-tools">
+                    <a class="close-link" data-dismiss="modal">
+                        <i class="fa fa-times"></i>
+                    </a>
+                </div>
+            </div>
+
+            @if (live.Status.GetValueOrDefault() != GlobalConstant.LIVE_PLAYING)
+            {
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="row">
+                                <div class="col-md-12" id="divProvince">
+                                    @Html.Partial("../User/_Unit", ViewData["listDistrict"])
+                                </div>
+                                <div class="col-md-12" id="divDistrict">
+                                    @Html.Partial("../User/_Unit", ViewData["listCommune"])
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-9">
+                            <div class="ibox float-e-margins">
+                                <div class="ibox-content">
+                                    <div class="row">
+                                        <div class="form-horizontal">
+                                            <div class="col-md-12">
+                                                <input type="hidden" name="DirectoryID" id="DirectoryID" />
+                                                <input type="hidden" name="SourceType" id="SourceType" />
+                                                <div class="form-group">
+                                                    <div class="col-md-12">
+                                                        @foreach (var s in listSourceType)
+                                                        {
+                                                            <button type="button" class="btn btn-default btn-source-type" onclick="changeSourceType(this, '@s.Value')">
+                                                                <i class="@s.Icon"></i> @s.Text
+                                                            </button>
+                                                        }
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <div class="col-md-12">
+                                                        <div class="input-group">
+                                                            <input type="hidden" name="UnitID" id="UnitID" value="@unitID" />
+                                                            <input id="SourceName" name="SourceName" class="form-control" placeholder="Tên nguồn" type="text" />
+                                                            <span class="input-group-btn">
+                                                                <button class="btn btn-success" type="submit"> <i class="fa fa-search"></i> Tìm kiếm</button>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12" id="divGridSource">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="btnCloseSource" class="btn btn-primary pull-right" onclick="selectSource()">Chọn</button>
+                    <button type="button" id="btnCloseSource" class="btn btn-default pull-left" onclick="closeAndLoadLive()">Đóng</button>
+                </div>
+            }
+        </div>
+    </div>
+    @Html.Hidden("LiveID", live.LiveID)
+}
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("select").chosen({ width: "100%" });
+        choiceUnitSource($("#frmSearchSource #divProvince #li_" + "@unitID"), '@unitName', 1);
+        setDirectory($("#frmSearchSource #DirectoryID").val());
+    });
+    function searchSource() {
+        $("#frmSearchSource").submit();
+    }
+
+    function changeSourceType(btn, sourceType) {
+        $(".btn-source-type").removeClass("btn-primary");
+        $(btn).removeClass("btn-default");
+        $(btn).addClass("btn-primary");
+        $("#frmSearchSource #SourceType").val(sourceType);
+        searchSource();
+    }
+
+    function setDirectory(fileId) {
+        $("#frmSearchSource #DirectoryID").val(fileId);
+        searchSource();
+    }
+
+    function closeAndLoadLive() {
+        $("#modal-live").modal("toggle");
+        loadLiveEdit();
+    }
+
+    function backFolder() {
+        var directoryId = $("#frmSearchSource #DirectoryID").val();
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("GetFolder", "PlayingSource")',
+            data: {
+                'id': directoryId
+            },
+            success: function (result) {
+                $("#frmSearchSource #DirectoryID").val(result);
+                searchSource();
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText);
+            }
+        });
+    }
+    function selectSource() {
+        var items = $("#gridSource tbody").find("input:checkbox[name='sourceIds']:checked");
+        var sourceIds = [];
+        for (var i = 0; i < items.length; i++) {
+            sourceIds.push($(items[i]).val());
+        }
+        if (sourceIds.length == 0) {
+            CommonJS.alert("Vui lòng chọn nguồn phát", false);
+            return;
+        }
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("AddSource", "Live")',
+            data: {
+                    'LiveID': @live.LiveID,
+                    'SourceIDs': sourceIds,
+                },
+            success: function (data) {
+                CommonJS.alert(data);
+                closeAndLoadLive();
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText, false);
+            }
+        });
+    }
+    function choiceUnitSource(item, unitName, isLoadChild) {
+        var id = $(item).attr('val');
+        var oldUnitId = $("#frmSearchSource #UnitID").val();
+        if (id != oldUnitId) {
+            $("#frmSearchSource #DirectoryID").val("");
+        }
+        setUnitAndSearchSource(item);
+        if (isLoadChild != undefined && isLoadChild != null && isLoadChild == 1) {
+            if (id > 0) {
+                // Load lai cay don vi
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("LoadUnit", "User")',
+                    data: { "UnitID": id, "full": 1, "choiceUnit": "choiceUnitSource" },
+                    success: function (data) {
+                        $("#frmSearchSource #divDistrict").html(data);
+                        choiceUnitSource($("#frmSearchSource #divDistrict #li_" + id), unitName, 0);
+                    },
+                    error: function (xhr) {
+                        CommonJS.alert(xhr.responseText, false);
+                    }
+                });
+            } else {
+                $("#frmSearchSource #divDistrict").html("");
+            }
+        }
+    }
+
+    function setUnitAndSearchSource(item) {
+        var id = $(item).attr('val');
+        $("#frmSearchSource #UnitID").val(id);
+        // Thiet lap active
+        setActiveSource(item);
+        // Tim kiem thiet bi
+        searchSource();
+    }
+
+    function setActiveSource(item) {
+        var li = $(item).parent();
+        $(item).removeClass("active");
+        li.find("a").each(function () {
+            $(this).removeClass("active");
+            var i = $(this).find("i:first");
+            var iClass = i.attr('class');
+            if (iClass != undefined && iClass != '') {
+                i.removeClass(iClass);
+                iClass = iClass.replace(/\-o/g, "");
+                i.addClass(iClass);
+            }
+        });
+        $(item).addClass("active");
+        var iChild = $(item).find("i:first");
+        var iChildClass = iChild.attr('class');
+        if (iChildClass != undefined && iChildClass != '') {
+            if (!iChildClass.endsWith("-o")) {
+                iChild.removeClass(iChildClass);
+                iChildClass += "-o";
+                iChild.addClass(iChildClass);
+            }
+        }
+    }
+</script>

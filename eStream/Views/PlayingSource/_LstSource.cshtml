@@ -1,0 +1,170 @@
+﻿@using eStream.Common.CommonClass;
+@using eStream.Models;
+@using PagedList;
+@using PagedList.Mvc;
+@{
+    /**/
+
+    /**/
+    var dirId = ViewBag.DirectoryID;
+    var user = SessionManager.GetUserInfoBO();
+    PagedList<PlayingSourceModel> paginate = ViewData["listSource"] as PagedList<PlayingSourceModel>;
+    var grid = new WebGrid(
+                          rowsPerPage: paginate.PageSize,
+                          canPage: true,
+                          canSort: false,
+                          ajaxUpdateContainerId: "gridSource"
+                          );
+
+    grid.Bind(paginate,
+    autoSortAndPage: false,
+    rowCount: paginate.Count);
+}
+@{
+    if (paginate.Count > 0)
+    {
+        var gridColumns = new List<WebGridColumn>();
+        gridColumns.Add(grid.Column("STT", format: item => item.WebGrid.Rows.IndexOf(item) + 1
+                + Math.Round(Convert.ToDouble(grid.TotalRowCount / grid.PageCount) / grid.RowsPerPage)
+                * grid.RowsPerPage * grid.PageIndex));
+        gridColumns.Add(grid.Column("Name", "Tên nguồn", format: @<text>
+
+    @if (item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_FOLDER)
+    {
+        if (item.FileId == dirId)
+        {
+            <a href="javascript:void(0)" class="font-bold" onclick="backFolder()" style="color: #1ab394"><i class="fa fa-reply"></i> @item.Name</a>
+        }
+        else
+        {
+            <a href="javascript:void(0)" class="font-bold" style="color: #1ab394" onclick="setDirectory(@item.FileId)"><i class="fa fa-folder-o"></i> @item.Name</a>
+        }
+    }
+    else if (item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_AUDIO || item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_VOICE)
+    {
+        <a href="javascript:;" onclick="playAudio(@item.FileId, '', '@item.Name')">
+            <i class="fa fa-file-audio-o"></i> @item.Name
+        </a>
+    }
+    else if (item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_VIDEO)
+    {
+        <a href="javascript:;" onclick="playVideo(@item.FileId, '', '@item.Name')">
+            <i class="fa fa-file-video-o"></i> @item.Name
+        </a>
+    }
+    else if (item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_DOC)
+    {
+        <a href="javascript:;" onclick="viewImage(@item.FileID, '@item.Name')">
+            <i class="fa fa-file-image-o"></i> @item.Name
+        </a>
+    }
+    else
+    {
+        if (item.ChannelType == GlobalConstant.PLAYING_SOURCE_TYPE_CHANNEL_AUDIO)
+        {
+            <a href="javascript:;" onclick="playAudio(0, '@item.ForwardURL', '@item.Name')">
+                <i class="fa fa-snowflake-o"></i> @item.Name
+            </a>
+        }
+        else if (item.ChannelType == GlobalConstant.PLAYING_SOURCE_TYPE_CHANNEL_MEDIA)
+        {
+            <a href="javascript:;" onclick="playVideo(0, '@item.ForwardURL', '@item.Name')">
+                <i class="fa fa-snowflake-o"></i> @item.Name
+            </a>
+        }
+        else
+        {
+            <a href="javascript:;">
+                <i class="fa fa-snowflake-o"></i> @item.Name
+            </a>
+        }
+    }
+        </text>));
+
+ gridColumns.Add(grid.Column(header: "Thời gian phát", format: @<text>
+    @item.DurationFormat
+</text>));
+gridColumns.Add(grid.Column("UpdateDate", "Lần sửa cuối cùng", format: @<text>
+    @item.UpdateDateFormat
+</text>));
+gridColumns.Add(grid.Column(header: "Sửa", format: @<text>
+    @if (user.UnitID == item.UnitID && (item.SourceType != GlobalConstant.PLAYING_SOURCE_TYPE_FOLDER || item.FileId != dirId))
+    {
+        if (item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_FOLDER)
+        {
+
+            <a href="javascript:void(0)" onclick="openFolder(@item.Id)" title="Sửa nguồn"><i class="fa fa-pencil-square-o" style="font-size:18px"></i></a>
+        }
+        else if (item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_CHANNEL)
+        {
+
+            <a href="javascript:void(0)" onclick="openUrl(@item.FowardChannelId)" title="Sửa nguồn"><i class="fa fa-pencil-square-o" style="font-size:18px"></i></a>
+        }
+        else
+        {
+
+            <a href="javascript:void(0)" onclick="openSource(@item.Id)" title="Sửa nguồn"><i class="fa fa-pencil-square-o" style="font-size:18px"></i></a>
+        }
+    }
+</text>));
+gridColumns.Add(grid.Column(header: "Xóa", format: @<text>
+    @if (user.UnitID == item.UnitID && (item.SourceType != GlobalConstant.PLAYING_SOURCE_TYPE_FOLDER || item.FileId != dirId))
+    {
+        <a href="javascript:void(0)" onclick="deleteSource(@item.ID)" title="Xóa nguồn"><i class="fa fa-trash-o text-danger" style="font-size:18px"></i></a>
+    }
+</text>));
+
+@grid.GetHtml(htmlAttributes: new { id = "gridSource" },
+                           fillEmptyRows: false,
+                           tableStyle: "table table-hover table-striped",
+                           alternatingRowStyle: "altRow",
+                           selectedRowStyle: "selectRow",
+                           columns: gridColumns)
+<div class="pagination">
+    @Html.PagedListPager(paginate, page => Url.Action("SearchSource",
+                           new
+                           {
+                               SourceType = ViewBag.SourceType,
+                               SourceName = ViewBag.SourceName,
+                               DirectoryID = ViewBag.DirectoryID,
+                               UnitID = ViewBag.UnitID,
+                               page,
+                               pageSize = paginate.PageSize
+
+                           }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "divGridSource" }))
+</div>
+}
+else
+{
+<div style="color:red; margin-left:10px;">
+    Không có nguồn nào
+</div>
+}
+}
+<script type="text/javascript">
+    function deleteSource(id) {
+        if (!confirm("Bạn có chắc chắn muốn xóa nguồn?")) {
+            return;
+        }
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("Delete", "PlayingSource")',
+            data: { 'id': id },
+            success: function (data) {
+                CommonJS.alert(data);
+                searchSource();
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText);
+            }
+        });
+    }
+
+    function playAudio(id, url, title) {
+        playAudioNow(id, url, title);
+    }
+
+    function playVideo(id, url, title) {
+        playVideoNow(id, url, title);
+    }
+</script>

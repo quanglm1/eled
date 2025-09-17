@@ -1,0 +1,101 @@
+﻿@using eStream.Models
+@using eStream.Common.CommonClass
+@model ScheduleDayModel
+@{
+    DateTime? Date = ViewData["Date"] as DateTime?;
+    List<ScheduleProgramModel> ListSchedulePrograms = ViewData["ListSchedulePrograms"] as List<ScheduleProgramModel>;
+    var scheduleDayId = ListSchedulePrograms.Any() ? ListSchedulePrograms[0].ScheduleDayID : 0;
+}
+<div class="modal-dialog" style="width: 750px !important">
+    <!-- Modal content-->
+    <div class="modal-content">
+        <div class="ibox-title">
+            <h5>Danh sách phát ngày @Date.Value.ToString("dd/MM/yyyy")</h5>
+            <div class="ibox-tools">
+                <a class="close-link" data-dismiss="modal">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+        </div>
+        <div class="modal-body">
+            <ul class="sortable-list connectList agile-list ui-sortable" id="orderProgram">
+                @foreach (var objProgram in ListSchedulePrograms)
+                {
+                    var createInfo = string.Format("{0:dd/MM/yyyy HH:mm:ss}", objProgram.CreatedDate) + " - " + objProgram.UserName;
+                    var loopNumber = objProgram.LoopNumber.GetValueOrDefault();
+                    var loopText = loopNumber <= 0 ? "Không lặp" : "Lặp " + loopNumber + " lần";
+                    var icon = "fa fa-microphone";
+                    var classDis = "success-element";
+                    var channel = 0;
+                    if (objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_CHANNEL || objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_DOC)
+                    {
+                        loopNumber = Convert.ToInt32(objProgram.Duration.GetValueOrDefault() / 60);
+                        channel = 1;
+                        icon = "fa fa-snowflake-o";
+                        classDis = "warning-element";
+                        loopText = "Phát trong " + loopNumber + " phút";
+                        if (objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_DOC)
+                        {
+                            icon = "fa fa-image";
+                        }
+                    }
+                    else if (objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_VIDEO)
+                    {
+                        icon = "fa fa-file-video-o ";
+                    }
+                    <li class="@classDis ui-sortable-handle" id="@objProgram.ProgramID" style="">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <i class="@icon"></i> <a href="@Url.Action("Download", "Control", new {ProgramID = objProgram.ProgramID })">@objProgram.Title</a>
+                                @if (objProgram.Duration.GetValueOrDefault() > 0)
+                                {
+                                    var programTime = (objProgram.Duration * (objProgram.LoopNumber == null || objProgram.LoopNumber == 0 ? 1 : objProgram.LoopNumber)).GetValueOrDefault();
+                                    <small class="label label-success">@GlobalCommon.SecondsToString(programTime)</small>
+                                }
+                                @if (objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_DOC)
+                                {
+                                    <button class="btn-play btn btn-xs btn-primary" id="play_@objProgram.ProgramID" onclick="viewImage(@objProgram.ProgramID, '@objProgram.Title')"><i class="fa fa-image"></i> Xem</button>
+                                }
+                                else
+                                {
+                                    <button class="btn-play btn btn-xs btn-primary" id="play_@objProgram.ProgramID" onclick="play(@objProgram.ProgramID, @channel, '@objProgram.ForwardURL', '@objProgram.Title')"><i class="fa fa-play"></i> Phát</button>
+                                }
+                                <button class="btn-stop btn btn-xs btn-warning" style="display: none" id="stop_@objProgram.ProgramID" onclick="stop(@objProgram.ProgramID)"><i class="fa fa-stop"></i> Dừng</button>
+                            </div>
+                        </div>
+                        <div class="row mt5">
+                            <div class="col-md-9">
+                                <i class="fa fa-clock-o mt7"></i> @createInfo
+                            </div>
+                            <div class="col-md-3">
+                                <div class="input-group pull-right">
+                                    <span id="span_@objProgram.ProgramID" class="text-success">@loopText</span>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-default pull-left" data-dismiss="modal">Đóng</button>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    function play(id, channel, url) {
+        $(".btn-play").show();
+        $(".btn-stop").hide();
+        $("#stop_" + id).show();
+        $("#play_" + id).hide();
+        playNow(id, channel, url);
+    }
+
+    function stop(id) {
+        $(".btn-play").show();
+        $(".btn-stop").hide();
+        $("#stop_" + id).hide();
+        $("#play_" + id).show();
+        stopNow();
+    }
+</script>

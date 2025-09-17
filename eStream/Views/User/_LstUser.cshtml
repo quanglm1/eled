@@ -1,0 +1,134 @@
+﻿@using eStream.Common.CommonClass;
+@using eStream.Models;
+<style>
+    .imgAvatar {
+        width: 25px;
+        height: 25px;
+    }
+
+    .w9 {
+        width: 9%;
+    }
+</style>
+@{
+                /**/
+
+                var paginate = ViewData["listUser"] as Paginate<UserModel> ?? new Paginate<UserModel>();
+                var grid = new WebGrid(
+                                      rowsPerPage: paginate.PageSize,
+                                      canPage: true,
+                                      canSort: false,
+                                      ajaxUpdateContainerId: "gridUser",
+                                      ajaxUpdateCallback: "unCheckAll()"
+                                      );
+                grid.Bind(paginate.List,
+                autoSortAndPage: false,
+                rowCount: paginate.Count);
+
+                var user = SessionManager.GetUserInfoBO();
+}
+@{
+    if (paginate.Count > 0)
+    {
+        var gridColumns = new List<WebGridColumn>();
+        gridColumns.Add(grid.Column("", "", format: @<text><input type="checkbox" onclick="checkOne(this)" value="@item.UserID" name="userIds" class="cbx" /></text>, style: ""));
+gridColumns.Add(grid.Column("UserName", "Tài khoản", format: @<text>
+    @{
+            /**/
+
+            if (item.Avatar != null)
+            {
+                string imageBase64 = Convert.ToBase64String(item.Avatar);
+                string imageSrc = string.Format("data:image/jpg;base64,{0}", imageBase64);
+                <img src="@imageSrc" width="25" height="25" class="img-circle" />
+            }
+            else
+            {
+                <img src="~/Content/Images/avatar-default.jpg" width="25" height="25" class="img-circle" />
+            }
+    }
+    &nbsp;@item.UserName
+</text>, style: ""));
+gridColumns.Add(grid.Column("FullName", "Tên người dùng"));
+gridColumns.Add(grid.Column("UnitName", "Đơn vị"));
+gridColumns.Add(grid.Column("PhoneNumber", "Số điện thoại"));
+gridColumns.Add(grid.Column("Status", "Trạng thái", format: @<text>
+    @if (item.Status == 0)
+    {
+        <span class="label label-danger">Chưa hiệu lực</span>
+    }
+    else
+    {
+        <span class="label label-success">Đã kích hoạt</span>
+    }
+</text>));
+                gridColumns.Add(grid.Column("Thao tác", "Thao tác", format: @<text>
+    <a href="#" onclick="prepareAddOrEditUser(@item.UserID)" data-toggle="tooltip" title="Sửa tài khoản"><i class="fa fa-pencil-square-o" style="font-size:18px"></i> </a>
+    <a href="#" onclick="resetPassword(@item.UserID)" data-toggle="tooltip" title="Cấp lại mật khẩu"><i class="fa fa-recycle" style="font-size:18px"></i> </a>
+                </text>, style: "w9"));
+                                @grid.GetHtml(htmlAttributes: new { id = "gridUser" },
+                          fillEmptyRows: false,
+                          tableStyle: "table table-hover table-striped",
+                          footerStyle: "table-pager",
+                          alternatingRowStyle: "altRow",
+                          selectedRowStyle: "selectRow",
+                          mode: WebGridPagerModes.All,
+                          columns: gridColumns)
+                            }
+                            else
+                            {
+                                <div style="color:red;margin-left:10px;">
+                                    Không có người dùng nào
+                                </div>
+                            }
+}
+<script type="text/javascript">
+    function unCheckAll() {
+        $("#iAll").attr("class", "fa fa-square-o");
+    }
+
+    function resetPassword(id) {
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("ResetPassword", "User")',
+            data: { 'id': id },
+            success: function (data) {
+                CommonJS.alert(data);
+                searchUser();
+            },
+            error: function (e) {
+                CommonJS.alert("Có lỗi hệ thống");
+            }
+        });
+    }
+
+    function activeUserSingle(id) {
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("ActiveUserSingle", "User")',
+            data: { 'id': id },
+            success: function (data) {
+                CommonJS.alert(data);
+                searchUser();
+            },
+            error: function (e) {
+                CommonJS.alert("Có lỗi hệ thống");
+            }
+        });
+    }
+
+    function lockUserSingle(id) {
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("LockUserSingle", "User")',
+            data: { 'id': id },
+            success: function (data) {
+                CommonJS.alert(data);
+                searchUser();
+            },
+            error: function (e) {
+                CommonJS.alert("Có lỗi hệ thống");
+            }
+        });
+    }
+</script>

@@ -1,0 +1,238 @@
+﻿@using eStream.Common.CommonClass;
+@using eStream.Common.CommonObject;
+@using eStream.Models;
+@using PagedList;
+@using PagedList.Mvc;
+@{
+    /**/
+
+    UserInfoBO user = SessionManager.GetUserInfoBO();
+    PagedList<DeviceModel> paginate = ViewData["listDevice"] as PagedList<DeviceModel>;
+    var grid = new WebGrid(
+                          rowsPerPage: paginate.PageSize,
+                          canPage: true,
+                          canSort: false,
+                          ajaxUpdateContainerId: "gridDevice"
+                          );
+
+    grid.Bind(paginate,
+    autoSortAndPage: false,
+    rowCount: paginate.Count);
+}
+@{
+    if (paginate.Count > 0)
+    {
+        var gridColumns = new List<WebGridColumn>();
+        gridColumns.Add(grid.Column("", "", format: @<text><input type="checkbox" onclick="checkOne(this)" value="@item.DeviceID" name="deviceIds" class="cbx" /></text>, style: ""));
+gridColumns.Add(grid.Column(header: "Tên thiết bị", format: @<text>
+    @item.DeviceNameWithVolume
+    @{
+        var maxS = item.MaxS;
+    }
+    @if (item.DisplayS1)
+    {
+        var content = "&nbsp;";
+        if (maxS == 1)
+        {
+            content += ")";
+        }
+        if (item.StatusBO.IsVolumeOn(1))
+        {
+            <i id="volstatus_1_@item.DeviceID" class="fa fa-plug" style="color:#1ab394;font-size:14px">@Html.Raw(content)</i>
+        }
+        else
+        {
+            <i id="volstatus_1_@item.DeviceID" class="fa fa-plug">@Html.Raw(content)</i>
+        }
+    }
+    @if (item.DisplayS2)
+    {
+        var content = "&nbsp;";
+        if (maxS == 2)
+        {
+            content += ")";
+        }
+        if (item.StatusBO.IsVolumeOn(2))
+        {
+            <i id="volstatus_2_@item.DeviceID" class="fa fa-plug" style="color:#1ab394;font-size:14px">@Html.Raw(content)</i>
+        }
+        else
+        {
+            <i id="volstatus_2_@item.DeviceID" class="fa fa-plug">@Html.Raw(content)</i>
+        }
+    }
+    @if (item.DisplayS3)
+    {
+        var content = "&nbsp;";
+        if (maxS == 3)
+        {
+            content += ")";
+        }
+        if (item.StatusBO.IsVolumeOn(3))
+        {
+            <i id="volstatus_3_@item.DeviceID" class="fa fa-plug" style="color:#1ab394;font-size:14px">@Html.Raw(content)</i>
+        }
+        else
+        {
+            <i id="volstatus_3_@item.DeviceID" class="fa fa-plug">@Html.Raw(content)</i>
+        }
+    }
+    @if (item.DisplayS4)
+    {
+        var content = "&nbsp;";
+        if (maxS == 4)
+        {
+            content += ")";
+        }
+        if (item.StatusBO.IsVolumeOn(4))
+        {
+            <i id="volstatus_4_@item.DeviceID" class="fa fa-credit-card-alt" style="color:#1ab394;font-size:14px">@Html.Raw(content)</i>
+        }
+        else
+        {
+            <i id="volstatus_4_@item.DeviceID" class="fa fa-credit-card-alt">@Html.Raw(content)</i>
+        }
+    }
+</text>));
+gridColumns.Add(grid.Column(header: "T.T Phát", style: "with-10", format: @<text>
+    @if (item.StatusBO.IsPlaying == GlobalConstant.IS_ACTIVE)
+    {
+        <span class="label badge label-primary" id="status_@item.DeviceID" style="width:40px">Bật</span>
+    }
+    else if (item.StatusBO.IsStop == GlobalConstant.IS_ACTIVE)
+    {
+        <span class="label badge label-danger" id="status_@item.DeviceID" style="width:40px">Tắt</span>
+    }
+    else
+    {
+        <span class="label badge label-default" id="status_@item.DeviceID" style="width:40px">N/A</span>
+    }
+</text>));
+gridColumns.Add(grid.Column(header: "Kiểu phát", style: "with-10", format: @<text><div id="playingtype_@item.DeviceID">@item.StatusBO.PlayingTypeName</div></text>));
+gridColumns.Add(grid.Column(header: "Nguồn phát", style: "with-12", format: @<text><div id="playingsource_@item.DeviceID">@item.StatusBO.PlayingSource</div></text>));
+gridColumns.Add(grid.Column(header: "Kết nối", style: "with-10", format: @<text>
+    @if (item.StatusBO.IsOnline == GlobalConstant.IS_ACTIVE)
+    {
+        <span class="label badge label-primary" id="online_@item.DeviceID" style="width:40px">Có</span>
+    }
+    else
+    {
+        <span class="label badge label-default" id="online_@item.DeviceID" style="width:40px">Không</span>
+    }
+</text>));
+gridColumns.Add(grid.Column(header: "Mạng", format: @<text>
+    <div id="netdisClass_@item.DeviceID" class="@item.DeviceExt.Display.ClassDis"></div><div id="netdisText_@item.DeviceID">@item.DeviceExt.Display.SortDis</div>
+</text>));
+gridColumns.Add(grid.Column(header: "Thao tác", style: "with-20", format: @<text>
+    <a href="javascript:void(0)" id="btnChangeVolumeSlider_@item.DeviceID" rel="popover">
+        <i class="fa fa-volume-up" style="font-size:14px"></i> @item.Volume
+    </a>
+    <script>
+            $(document).ready(function () {
+                $("#btnChangeVolumeSlider_@item.DeviceID").popover({
+                    html: true,
+                    animation: false,
+                    content: '<input type="range" class="slider" style="background-image:-webkit-gradient(linear, left top, right top, color-stop(@item.VolumePercent, #1c84c6), color-stop(@item.VolumePercent, #C5C5C5))" id="range_@item.DeviceID" value="@item.Volume" onchange="setVolume(this, @item.DeviceID)" oninput="showVal(this, @item.DeviceID)" slider_device="@item.DeviceID" data-orientation="vertical" min="0" max="100" step="1" />',
+                    placement: "top"
+                });
+            });
+    </script>
+    <a href="javascript:void(0)" onclick="viewInfo(@item.DeviceID)" data-toggle="modal" data-target="#modal-info" title="Thông tin thiết bị"><i class="fa fa-info-circle" style="font-size:18px"></i></a>
+    <a href="javascript:void(0)" onclick="viewChart(@item.DeviceID, '', 0, 0)" data-toggle="modal" data-target="#modal-log" title="Biểu đồ hoạt động"><i class="fa fa-line-chart" style="font-size:18px"></i></a>
+    <a href="javascript:void(0)" onclick="viewChart(@item.DeviceID, '', 0, 1)" data-toggle="modal" data-target="#modal-log" title="Biểu đồ phát FM"><i class="fa fa-podcast" style="font-size:18px"></i></a>
+    @if (user.IsSupperAdmin.GetValueOrDefault() == GlobalConstant.IS_ACTIVE
+        || (user.IsAdmin.GetValueOrDefault() == GlobalConstant.IS_ACTIVE && user.UnitLevel == GlobalConstant.UNIT_TYPE_PROVINCE))
+    {
+        <a href="javascript:void(0)" onclick="config(@item.DeviceID)" data-toggle="modal" data-target="#modal-log" title="Cấu hình thiết bị"><i class="fa fa-cog" style="font-size:18px"></i></a>
+    }
+    <a href="javascript:void(0)" onclick="viewLog(@item.DeviceID)" data-toggle="modal" data-target="#modal-log" title="Xem log thiết bị"><i class="fa fa-history" style="font-size:18px"></i></a>
+    <a href="javascript:void(0)" class="btn-play" id="play_@item.DeviceID" onclick="playDevice(@item.DeviceID, '@item.FmUrl')" title="Phát"><i class="fa fa-play-circle-o" style="font-size:18px"></i></a>
+    <a href="javascript:void(0)" style="display:none" class="btn-stop" id="stop_@item.DeviceID" onclick="stopDevice(@item.DeviceID)" title="Dừng phát"><i class="fa fa-stop-circle-o" style="font-size:18px"></i></a>
+    @if (item.DeviceExt.Loc != null && item.DeviceExt.Loc.Lat != "" && item.DeviceExt.Loc.Long != "")
+    {
+        <a id="viewLoc_@item.DeviceID" onclick="viewLoc(this, '@item.DeviceName','@item.DeviceExt.Loc.Lat', '@item.DeviceExt.Loc.Long')" title="Xem vị trí thiết bị"><i class="fa fa-map-marker" style="font-size:18px"></i></a>
+    }
+    else
+    {
+        <a id="viewLoc_@item.DeviceID" onclick="viewLoc(this, '@item.DeviceName','@item.DeviceExt.Loc.Lat', '@item.DeviceExt.Loc.Long')" class="disabled-icon" title="Xem vị trí thiết bị"><i class="fa fa-map-marker" style="font-size:18px"></i></a>
+    }
+    @if (item.DeviceExt.ProName != "")
+    {
+        <a id="viewSms_@item.DeviceID" onclick="viewSms(this, @item.DeviceID)" title="Quản lý SMS của thiết bị"><i class="fa fa-telegram" style="font-size:18px"></i></a>
+    }
+    else
+    {
+        <a id="viewSms_@item.DeviceID" onclick="viewSms(this, @item.DeviceID)" class="disabled-icon" title="Quản lý SMS của thiết bị"><i class="fa fa-telegram" style="font-size:18px"></i></a>
+    }
+    @if (user.IsSupperAdmin.GetValueOrDefault() == GlobalConstant.IS_ACTIVE || user.IsAdmin.GetValueOrDefault() == GlobalConstant.IS_ACTIVE)
+    {
+        <a id="viewCmd_@item.DeviceID" onclick="viewCmd(this, @item.DeviceID)" title="Quản lý lệnh của thiết bị"><i class="fa fa-square-o" style="font-size:18px"></i></a>
+    }
+</text>));
+
+
+@grid.GetHtml(htmlAttributes: new { id = "gridDevice" },
+                        fillEmptyRows: false,
+                        tableStyle: "table table-striped table-hover",
+                        alternatingRowStyle: "altRow",
+                        selectedRowStyle: "selectRow",
+                        columns: gridColumns)
+<div class="pagination">
+    @Html.PagedListPager(paginate, page => Url.Action("SearchDevice",
+                            new
+                            {
+                                SearchDeviceName = ViewBag.DeviceName,
+                                UnitID = ViewBag.UnitID,
+                                Status = ViewBag.Status,
+                                Connect = ViewBag.Connect,
+                                page,
+                                pageSize = paginate.PageSize
+
+                            }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "divListDevice" }))
+</div>
+}
+else
+{
+<div style="color:red; margin-left:10px;">
+    Không có thiết bị nào
+</div>
+}
+}
+
+<script type="text/javascript">
+
+    function showVal(item, deviceID) {
+        var val = (item.value - $(item).attr('min')) / ($(item).attr('max') - $(item).attr('min'));
+        $(item).css('background-image',
+            '-webkit-gradient(linear, left top, right top, '
+            + 'color-stop(' + val + ', #1c84c6), '
+            + 'color-stop(' + val + ', #C5C5C5)'
+            + ')'
+        );
+        $('#btnChangeVolumeSlider_' + deviceID).html('<i class="fa fa-volume-up" style="font-size:14px;"></i> ' + item.value);
+    }
+
+    function setVolume(item, deviceID) {
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("SaveVolume", "Manager")',
+            data: { "DeviceID": deviceID, "Volume": item.value },
+            success: function (msg) {
+                CommonJS.alert(msg);
+            },
+            error: function (e) {
+                CommonJS.alert(e.responseText);
+            }
+        });
+    }
+
+    function markCheck() {
+        if ($("#gridDevice tbody input:checkbox[name='deviceIds']:checked").length == $("#gridDevice tbody input:checkbox[name='deviceIds']").length) {
+            $("#iAll").attr("class", "fa fa-check-square-o");
+            $("#iAll").parent().attr("onclick", "checkAll(this, false)");
+        } else {
+            $("#iAll").attr("class", "fa fa-square-o");
+            $("#iAll").parent().attr("onclick", "checkAll(this, true)");
+        }
+    }
+</script>

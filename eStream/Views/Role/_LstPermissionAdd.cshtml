@@ -1,0 +1,54 @@
+﻿@using eStream.Common.CommonClass;
+@using eStream.Common.CommonObject;
+@using eStream.Models;
+@using PagedList;
+@using PagedList.Mvc;
+@{
+    UserInfoBO user = SessionManager.GetUserInfoBO();
+    PagedList<PermissionModel> paginate = ViewData["listPermission"] as PagedList<PermissionModel>;
+    var grid = new WebGrid(
+                          rowsPerPage: paginate.PageSize,
+                          canPage: true,
+                          canSort: false,
+                          ajaxUpdateContainerId: "gridPermissionAdd"
+                          );
+
+    grid.Bind(paginate,
+    autoSortAndPage: false,
+    rowCount: paginate.Count);
+}
+@{
+    if (paginate.Count > 0)
+    {
+        var gridColumns = new List<WebGridColumn>();
+        gridColumns.Add(grid.Column("", "", format: @<text><input type="checkbox" onclick="checkOne(this)" value="@item.PermissionID" name="permissionIds" class="cbx" /></text>, style: ""));
+gridColumns.Add(grid.Column("ResourceCode", "Mã tài nguyên"));
+gridColumns.Add(grid.Column("ResourceName", "Tên tài nguyên"));
+gridColumns.Add(grid.Column("PermissionCode", "Mã quyền"));
+gridColumns.Add(grid.Column("PermissionName", "Tên quyền"));
+
+@grid.GetHtml(htmlAttributes: new { id = "gridPermissionAdd" },
+                           fillEmptyRows: false,
+                           tableStyle: "table table-hover table-striped",
+                           alternatingRowStyle: "altRow",
+                           selectedRowStyle: "selectRow",
+                           columns: gridColumns)
+<div class="pagination">
+    @Html.PagedListPager(paginate, page => Url.Action("SearchPermission",
+                           new
+                           {
+                               RoleID = ViewBag.RoleID,
+                               ResourceID = ViewBag.ResourceID,
+                               page,
+                               pageSize = paginate.PageSize
+
+                           }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "divGridPermission" }))
+</div>
+}
+else
+{
+<div style="color:red; margin-left:10px;">
+    Không có quyền nào
+</div>
+}
+}

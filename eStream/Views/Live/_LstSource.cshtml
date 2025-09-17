@@ -1,0 +1,98 @@
+﻿@using eStream.Common.CommonClass;
+@using eStream.Models;
+@using PagedList;
+@using PagedList.Mvc;
+@{
+    /**/
+    var dirId = ViewBag.DirectoryID;
+    PagedList<PlayingSourceModel> paginate = ViewData["listSource"] as PagedList<PlayingSourceModel>;
+    var grid = new WebGrid(
+                          rowsPerPage: paginate.PageSize,
+                          canPage: true,
+                          canSort: false,
+                          ajaxUpdateContainerId: "gridSource"
+                          );
+
+    grid.Bind(paginate,
+    autoSortAndPage: false,
+    rowCount: paginate.Count);
+}
+@{
+    if (paginate.Count > 0)
+    {
+        var gridColumns = new List<WebGridColumn>();
+        gridColumns.Add(grid.Column("", "", format: @<text>
+    @if (item.SourceType != GlobalConstant.PLAYING_SOURCE_TYPE_FOLDER)
+    {
+        <input type="checkbox" name="sourceIds" value="@item.ID" class="cbx" />
+    }</text>, style: ""));
+    gridColumns.Add(grid.Column("Name", "Tên nguồn", format: @<text>
+    @if (item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_FOLDER)
+    {
+        if (item.FileId == dirId)
+        {
+            <a href="javascript:void(0)" class="font-bold" onclick="backFolder()" style="color: #1ab394"><i class="fa fa-reply"></i> @item.Name</a>
+        }
+        else
+        {
+            <a href="javascript:void(0)" class="font-bold" style="color: #1ab394" onclick="setDirectory(@item.FileId)"><i class="fa fa-folder-o"></i> @item.Name</a>
+        }
+    }
+    else if (item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_AUDIO || item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_VOICE)
+    {
+        <a href="@Url.Action("Download", "PlayingSource", new {FileID = item.FileId })">
+            <i class="fa fa-file-audio-o"></i> @item.Name
+        </a>
+    }
+    else if (item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_CHANNEL)
+    {
+        <a href="javascript:;">
+            <i class="fa fa-snowflake-o"></i> @item.Name
+        </a>
+    }
+    else if (item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_VIDEO)
+    {
+        <a href="javascript:;">
+            <i class="fa fa-file-video-o"></i> @item.Name
+        </a>
+    }
+    else if (item.SourceType == GlobalConstant.PLAYING_SOURCE_TYPE_DOC)
+    {
+        <a href="javascript:;">
+            <i class="fa fa-file-image-o"></i> @item.Name
+        </a>
+    }
+    </text>));
+gridColumns.Add(grid.Column(header: "Thời gian phát", format: @<text>
+    @item.DurationFormat
+</text>));
+
+
+@grid.GetHtml(htmlAttributes: new { id = "gridSource" },
+                           fillEmptyRows: false,
+                           tableStyle: "table table-hover table-striped",
+                           alternatingRowStyle: "altRow",
+                           selectedRowStyle: "selectRow",
+                           columns: gridColumns)
+<div class="pagination">
+    @Html.PagedListPager(paginate, page => Url.Action("ListPlayingSources",
+                           new
+                           {
+                               LiveID = ViewBag.LiveID,
+                               SourceType = ViewBag.SourceType,
+                               SourceName = ViewBag.SourceName,
+                               DirectoryID = ViewBag.DirectoryID,
+                               UnitID = ViewBag.UnitID,
+                               page,
+                               pageSize = paginate.PageSize
+
+                           }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "divGridSource" }))
+</div>
+}
+else
+{
+<div style="color:red; margin-left:10px;">
+    Không có nguồn nào
+</div>
+}
+}

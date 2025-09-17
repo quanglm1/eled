@@ -1,0 +1,179 @@
+﻿@using eStream.Models
+@using eStream.Common.CommonClass
+@{
+    List<ScheduleProgramModel> ListSchedulePrograms = ViewData["ListSchedulePrograms"] as List<ScheduleProgramModel>;
+    DateTime exStartDate = (DateTime)ViewData["ExStartDate"];
+    DateTime now = DateTime.Now;
+    var scheduleDayId = ListSchedulePrograms.Any() ? ListSchedulePrograms[0].ScheduleDayID : 0;
+    var scheduleId = ListSchedulePrograms.Any() ? ListSchedulePrograms[0].ScheduleID : 0;
+}
+<ul class="sortable-list connectList agile-list ui-sortable" id="orderProgram">
+    @foreach (var objProgram in ListSchedulePrograms)
+    {
+        var createInfo = string.Format("{0:dd/MM/yyyy HH:mm:ss}", objProgram.CreatedDate) + " - " + objProgram.UserName;
+        var loopNumber = objProgram.LoopNumber.GetValueOrDefault();
+        var loopText = loopNumber <= 0 ? "Không lặp" : "Lặp " + loopNumber + " lần";
+        var icon = "fa fa-microphone";
+        var classDis = "success-element";
+        var channel = 0;
+        var titleCommon = "Thay đổi số lần lặp";
+        var titleTxt = "Số lần lặp";
+        var titleBtn = "Lưu số lần lặp";
+        if (objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_CHANNEL || objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_DOC)
+        {
+            loopNumber = Convert.ToInt32(objProgram.Duration.GetValueOrDefault() / 60);
+            channel = 1;
+            icon = "fa fa-snowflake-o";
+            classDis = "warning-element";
+            loopText = "Phát trong " + loopNumber + " phút";
+            titleCommon = "Thay đổi thời gian phát";
+            titleTxt = "Thời gian";
+            titleBtn = "Lưu thời gian phát";
+            if (objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_DOC)
+            {
+                icon = "fa fa-image";
+            }
+        }
+        else if (objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_VIDEO)
+        {
+            icon = "fa fa-file-video-o ";
+        }
+        if (exStartDate >= now)
+        {
+            classDis += " ui-sortable-handle";
+        }
+        <li class="@classDis" id="@objProgram.ProgramID" style="">
+            <div class="row">
+                <div class="col-md-10">
+                    <i class="@icon"></i> <a href="@Url.Action("Download", "Control", new {ProgramID = objProgram.ProgramID })">@objProgram.Title</a>
+                    @if (objProgram.Duration.GetValueOrDefault() > 0)
+                    {
+                        var programTime = (objProgram.Duration * (objProgram.LoopNumber == null || objProgram.LoopNumber == 0 ? 1 : objProgram.LoopNumber)).GetValueOrDefault();
+                        <small class="label label-success">@GlobalCommon.SecondsToString(programTime)</small>
+                    }
+                    @if (objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_DOC)
+                    {
+                        <button class="btn-play btn btn-xs btn-primary" id="play_@objProgram.ProgramID" onclick="viewImage(@objProgram.ProgramID, '@objProgram.Title')"><i class="fa fa-image"></i> Xem</button>
+                    }
+                    else
+                    {
+                        <button class="btn-play btn btn-xs btn-primary" id="play_@objProgram.ProgramID" onclick="play(@objProgram.ProgramID, @channel, '@objProgram.ForwardURL', '@objProgram.Title')"><i class="fa fa-play"></i> Phát</button>
+                    }
+                    <button class="btn-stop btn btn-xs btn-warning" style="display: none" id="stop_@objProgram.ProgramID" onclick="stop(@objProgram.ProgramID)"><i class="fa fa-stop"></i> Dừng</button>
+                </div>
+                <div class="col-md-2">
+                    @if (exStartDate >= now)
+                    {
+                        <button class="pull-right btn btn-xs btn-danger" onclick="DeleteProgram(@objProgram.ScheduleID, @objProgram.ScheduleDayID, '@objProgram.ExcuteDate', @objProgram.ProgramID)"><i class="fa fa-trash-o"></i> Xóa</button>
+                    }
+                </div>
+            </div>
+            <div class="row mt5">
+                <div class="col-md-9">
+                    <i class="fa fa-clock-o mt7"></i> @createInfo
+                </div>
+                <div class="col-md-3">
+                    <div class="input-group pull-right">
+                        <input type="number" id="inpLoop_@objProgram.ProgramID" value="@loopNumber" placeholder="@titleTxt" class="input form-control-xs form-control" style="display:none">
+                        <span id="span_@objProgram.ProgramID" class="text-success">@loopText</span>
+                        <span class="input-group-btn">
+                            @if (objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_CHANNEL || objProgram.ProgramType == GlobalConstant.PLAYING_SOURCE_TYPE_DOC)
+                            {
+                                <button type="button" id="btnMinutes_@objProgram.ProgramID" class="btn btn-xs btn-default" style="display: none">phút</button>
+                            }
+                            <button type="button" title="@titleCommon" id="openEditLoop_@objProgram.ProgramID" class="btn btn-xs btn-white" onclick="openEditLoop(@objProgram.ProgramID)"><i class="fa fa-edit"></i></button>
+                            <button type="button" title="@titleBtn" id="saveLoop_@objProgram.ProgramID" class="btn btn-xs btn-primary" onclick="saveLoop(@objProgram.ProgramID)" style="display:none"><i class="fa fa-save"></i></button>
+                            <button type="button" title="Bỏ qua" id="reset_@objProgram.ProgramID" class="btn btn-xs btn-warning" onclick="resetLoop(@objProgram.ProgramID)" style="display:none"><i class="fa fa-close"></i></button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </li>
+    }
+</ul>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#orderProgram").sortable({
+            connectWith: ".connectList",
+            update: function (event, ui) {
+                var programIds = $("#orderProgram").sortable("toArray");
+                changeProgramOrders(programIds);
+            }
+        }).disableSelection();
+    });
+
+    function openEditLoop(id) {
+        $("#span_" + id).hide();
+        $("#openEditLoop_" + id).hide();
+        $("#inpLoop_" + id).show();
+        $("#saveLoop_" + id).show();
+        $("#reset_" + id).show();
+        if ($("#btnMinutes_" + id)) {
+            $("#btnMinutes_" + id).show();
+        }
+    }
+
+    function resetLoop(id) {
+        $("#span_" + id).show();
+        $("#openEditLoop_" + id).show();
+        $("#inpLoop_" + id).hide();
+        $("#saveLoop_" + id).hide();
+        $("#reset_" + id).hide();
+        if ($("#btnMinutes_" + id)) {
+            $("#btnMinutes_" + id).hide();
+        }
+    }
+
+    function saveLoop(programId) {
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("AddLoop", "Control")',
+            data: {
+                "programID": programId, "numberLoop": $("#inpLoop_" + programId).val()
+            },
+            success: function (data) {
+                CommonJS.alert(data);
+                PrepareAddProgram(@scheduleDayId, '@exStartDate');
+                ReloadPrograms(@scheduleId, '@exStartDate');
+            },
+            error: function (e) {
+                CommonJS.alert(xhr.responseText, false);
+            }
+        });
+    }
+
+    function play(id, channel, url, title) {
+        $(".btn-play").show();
+        $(".btn-stop").hide();
+        $("#stop_" + id).show();
+        $("#play_" + id).hide();
+        playNow(id, channel, url, title);
+    }
+
+    function stop(id) {
+        $(".btn-play").show();
+        $(".btn-stop").hide();
+        $("#stop_" + id).hide();
+        $("#play_" + id).show();
+        stopNow();
+    }
+</script>
+<style type="text/css">
+    .mt5 {
+        margin-top: 5px;
+    }
+
+    .mt7 {
+        margin-top: 7px;
+    }
+
+    .form-control-xs {
+        height: 22px;
+    }
+
+    .transparent {
+        background-color: transparent !important;
+        border-color: transparent !important;
+        outline: transparent !important;
+    }
+</style>

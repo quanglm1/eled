@@ -1,0 +1,99 @@
+﻿@using eStream.Models
+@model PermissionModel
+@{
+    List<SelectListItem> lstResource = new List<SelectListItem>();
+    if (ViewBag.LstResource != null)
+    {
+        lstResource = ViewBag.LstResource as List<SelectListItem>;
+    }
+    List<SelectListItem> lstCodes = new List<SelectListItem>();
+    lstCodes.Add(new SelectListItem { Text = "Thêm mới (create)", Value = "create" });
+    lstCodes.Add(new SelectListItem { Text = "Cập nhật (update)", Value = "update" });
+    lstCodes.Add(new SelectListItem { Text = "Xóa (delete)", Value = "delete" });
+    lstCodes.Add(new SelectListItem { Text = "Đọc thông tin (read)", Value = "read" });
+    lstCodes.Add(new SelectListItem { Text = "Báo cáo (report)", Value = "report" });
+    lstCodes.Add(new SelectListItem { Text = "Xem menu (menu)", Value = "menu" });
+}
+@using (Ajax.BeginForm("Save", "Permission", new AjaxOptions()
+{
+    HttpMethod = "post",
+    OnBegin = "onBegin",
+    OnSuccess = "onSuccess",
+    OnFailure = "onFail"
+}, new { id = "frmCreateOrEdit" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                @if (Model == null && Model.PermissionID == 0)
+                {
+                    <h4 class="modal-title">Thêm mới quyền</h4>
+                }
+                else
+                {
+                    @Html.HiddenFor(model => model.PermissionID)
+                    <h4 class="modal-title">Cập nhật quyền</h4>
+                }
+
+            </div>
+            <div class="modal-body">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.ResourceID, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            <div>
+                                @Html.DropDownListFor(model => model.ResourceID, lstResource, new { @class = "form-control chosen-select", style = "width: 100%" })
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.PermissionName, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            @Html.TextBoxFor(model => model.PermissionName, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.PermissionName)
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.PermissionCode, new { @class = "control-label col-md-2" })
+                        <div class="col-md-10">
+                            <div>
+                                @Html.DropDownListFor(model => model.PermissionCode, lstCodes, new { @class = "form-control chosen-select", style = "width: 100%" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-success"><i class="fa fa-floppy-o"></i> Lưu</button>
+                <button type="button" data-dismiss="modal" class="btn btn-default"><i class="fa fa-ban"></i> Hủy</button>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $("select").chosen({ width: "100%" });
+        $.validator.unobtrusive.parse("#frmCreateOrEdit");
+    });
+
+    function onBegin() {
+        if ($("#frmCreateOrEdit").valid()) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    function onSuccess(msg) {
+        CommonJS.alert(msg);
+        Search();
+        $("#modal-AddOrEditMenu").modal("hide");
+    }
+
+    function onFail(xhr) {
+        CommonJS.alert(xhr.responseText);
+    }
+</script>

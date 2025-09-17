@@ -1,0 +1,59 @@
+﻿@using eStream.Models;
+@using PagedList;
+@using PagedList.Mvc;
+@{
+    /**/
+    PagedList<PermissionModel> paginate = ViewData["listPermission"] as PagedList<PermissionModel>;
+    var grid = new WebGrid(
+                          rowsPerPage: paginate.PageSize,
+                          canPage: true,
+                          canSort: false,
+                          ajaxUpdateContainerId: "gridPermission"
+                          );
+
+    grid.Bind(paginate,
+    autoSortAndPage: false,
+    rowCount: paginate.Count);
+}
+@{
+    if (paginate.Count > 0)
+    {
+        var gridColumns = new List<WebGridColumn>();
+        gridColumns.Add(grid.Column("STT", format: item => item.WebGrid.Rows.IndexOf(item) + 1
+                + Math.Round(Convert.ToDouble(grid.TotalRowCount / grid.PageCount) / grid.RowsPerPage)
+                * grid.RowsPerPage * grid.PageIndex));
+        gridColumns.Add(grid.Column("ResourceName", "Tài nguyên"));
+        gridColumns.Add(grid.Column("PermissionName", "Tên quyền"));
+        gridColumns.Add(grid.Column("PermissionCode", "Mã quyền"));
+        gridColumns.Add(grid.Column(header: "Sửa", format: @<text>
+    <a href="javascript:void(0)" onclick="prepareEditPermission(@item.PermissionID)" title="Sửa vai trò"><i class="fa fa-pencil-square-o" style="font-size:18px"></i></a>
+        </text>));
+ gridColumns.Add(grid.Column(header: "Xóa", format: @<text>
+    <a href="javascript:void(0)" onclick="deletePermission(@item.PermissionID)" title="Xóa vai trò"><i class="fa fa-trash-o text-danger" style="font-size:18px"></i></a>
+</text>));
+
+@grid.GetHtml(htmlAttributes: new { id = "gridPermission" },
+                           fillEmptyRows: false,
+                           tableStyle: "table table-hover table-striped",
+                           alternatingRowStyle: "altRow",
+                           selectedRowStyle: "selectRow",
+                           columns: gridColumns)
+<div class="pagination">
+    @Html.PagedListPager(paginate, page => Url.Action("SearchPermission",
+                           new
+                           {
+                               MissionNameSearch = ViewBag.MissionNameSearch,
+                               MissionCodeSearch = ViewBag.MissionCodeSearch,
+                               page,
+                               pageSize = paginate.PageSize
+
+                           }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "divGridPermission" }))
+</div>
+}
+else
+{
+<div style="color:red; margin-left:10px;">
+    Không có quyền nào
+</div>
+}
+}

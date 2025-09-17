@@ -1,0 +1,71 @@
+﻿@using eStream.Common.CommonClass
+@using eStream.Common.CommonObject
+@using eStream.Models
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    RoleModel role = ViewData["role"] as RoleModel;
+    var displayName = role.RoleName + " (" + role.RoleCode + ")";
+}
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-title">
+                <h5 id="divTitle">Danh sách quyền của vai trò @displayName</h5>
+                <input type="hidden" id="hidRoleID" value="@role.RoleID" />
+                <div class="ibox-tools">
+                    <div class="btn-group">
+                        <a class="btn btn-sm btn-default" href="@Url.Action("Index", "Role")"><i class="fa fa-reply"></i> Quay lại</a>
+                        <button class="btn btn-sm btn-success" onclick="prepareAddPermission()"><i class="fa fa-plus"></i> Phân quyền</button>
+                    </div>
+                </div>
+            </div>
+            <div class="ibox-content">
+                <div class="row">
+                    <div class="col-lg-12" id="divGridRolePermission">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal-permission" class="modal fade" role="dialog"></div>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        searchPermission();
+    });
+
+    function searchPermission() {
+        var roleId = $("#hidRoleID").val();
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("SearchPermission", "Role")',
+            data: { 'roleId': roleId },
+            success: function (result) {
+                $("#divGridRolePermission").html(result);
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText);
+            }
+        });
+    }
+
+    function prepareAddPermission() {
+        var roleId = $("#hidRoleID").val();
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("OpenAddPermission", "Role")',
+            data: { 'roleId': roleId },
+            success: function (result) {
+                $("#modal-permission").html(result);
+                $("#modal-permission").modal("show");
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText);
+            }
+        });
+    }
+</script>

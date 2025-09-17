@@ -1,0 +1,112 @@
+﻿@using eStream.Common.CommonClass
+@{ 
+    var types = "audio/*,video/*,image/*";
+}
+<div class="modal-dialog" style="width: 750px !important">
+    <!-- Modal content-->
+    <div class="modal-content">
+        <div class="ibox-title">
+            <h5>Thêm file</h5>
+            <div class="ibox-tools">
+                <a class="close-link" data-dismiss="modal">
+                    <i class="fa fa-times"></i>
+                </a>
+            </div>
+        </div>
+        <div class="ibox-content ibox-heading">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="input-group">
+                        <span class="input-group-btn">
+                            <span class="btn btn-default btn-file">
+                                <i class="fa fa-paperclip"></i> <span id="FileName">Lựa chọn file</span>
+                                <input name="attachmentFile" id="attachmentFile" type="file" accept="@types">
+                            </span>
+                        </span>
+                        <input type="text" name="AttachFileName" id="AttachFileName" class="form-control" maxlength="2000" placeholder="Tên hiển thị">
+                        <span class="input-group-btn">
+                            <button class="btn btn-primary btn-file" onclick="AddFile()">
+                                Tải file
+                            </button>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div class="row" id="divProgess" style="display: none">
+                <div class="col-md-12 m-b-sm m-t-sm">
+                    <div class="progress" style="width:100%">
+                        <div class="progress-bar"></div>
+                        <div class="percent">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-default pull-left" data-dismiss="modal" onclick="searchSource()">Đóng</button>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $('#attachmentFile').bind('change', function () {
+            curFile = this.files[0];
+            var FileName = curFile.name;
+            if(FileName.length > 30){
+                FileName = FileName.substring(0,30) + "...";
+            }
+            $('#AttachFileName').val(FileName);
+        });
+    });
+    function AddFile() {
+        var bar = $('.progress-bar');
+        var percent = $('.percent');
+        var fileUpload = $("#attachmentFile").get(0);
+        var files = fileUpload.files;  
+        if (files.length > 0) {
+            if (window.FormData !== undefined) {
+                var data = new FormData();
+                data.append("Title", $("#AttachFileName").val());
+                data.append("DirectoryId", $("#frmSearch #DirectoryID").val());
+                data.append("File", files[0]);
+                $('#divProgessPublish').hide();
+                $('#divProgess').show();
+                $.ajax({
+                    type: "POST",
+                    url: '/PlayingSource/SaveFile',
+                    contentType: false,
+                    processData: false,
+                    data: data,
+                    xhr: function() {
+                        var xhr = new window.XMLHttpRequest();
+                        xhr.upload.addEventListener("progress", function(evt) {
+                            if (evt.lengthComputable) {
+                                var percentComplete = evt.loaded / evt.total;
+                                percentComplete = parseInt(percentComplete * 100);
+                                bar.width(percentComplete + "%");
+                                percent.html(percentComplete + "%");
+                                if (percentComplete === 100) {
+                                    $('#divProgess').hide();
+                                }
+                            }
+                        }, false);
+
+                        return xhr;
+                    },
+                    success: function (result) {
+                        CommonJS.alert(result);
+                        $("#modal-file").modal("toggle");
+                        searchSource();
+                    },
+                    error: function (xhr) {
+                        CommonJS.alert(xhr.responseText, false);
+                    }
+                });
+            } else {
+                CommonJS.alert("Trình duyệt không hỗ trợ upload file", false);
+            }
+        }
+    }
+
+</script>

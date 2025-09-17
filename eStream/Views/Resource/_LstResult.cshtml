@@ -1,0 +1,78 @@
+﻿@using eStream.Common.CommonClass;
+@using eStream.Common.CommonObject;
+@using eStream.Models;
+@using PagedList;
+@using PagedList.Mvc;
+@{
+    UserInfoBO user = SessionManager.GetUserInfoBO();
+    PagedList<ResourceModel> paginate = ViewData["listResource"] as PagedList<ResourceModel>;
+    var grid = new WebGrid(
+                          rowsPerPage: paginate.PageSize,
+                          canPage: true,
+                          canSort: false,
+                          ajaxUpdateContainerId: "gridResource"
+                          );
+
+    grid.Bind(paginate,
+    autoSortAndPage: false,
+    rowCount: paginate.Count);
+}
+@{
+    if (paginate.Count > 0)
+    {
+        var gridColumns = new List<WebGridColumn>();
+        gridColumns.Add(grid.Column("STT", format: item => item.WebGrid.Rows.IndexOf(item) + 1
+                + Math.Round(Convert.ToDouble(grid.TotalRowCount / grid.PageCount) / grid.RowsPerPage)
+                * grid.RowsPerPage * grid.PageIndex));
+        gridColumns.Add(grid.Column("ResourceCode", "Mã tài nguyên"));
+        gridColumns.Add(grid.Column("ResourceName", "Tên tài nguyên"));
+        gridColumns.Add(grid.Column(header: "Sửa", format: @<text>
+    <a href="javascript:void(0)" onclick="prepareEditResource(@item.ResourceID)" title="Sửa vai trò"><i class="fa fa-pencil-square-o" style="font-size:18px"></i></a>
+        </text>));
+ gridColumns.Add(grid.Column(header: "Xóa", format: @<text>
+    <a href="javascript:void(0)" onclick="deleteResource(@item.ResourceID)" title="Xóa vai trò"><i class="fa fa-trash-o text-danger" style="font-size:18px"></i></a>
+</text>));
+
+@grid.GetHtml(htmlAttributes: new { id = "gridResource" },
+                           fillEmptyRows: false,
+                           tableStyle: "table table-hover table-striped",
+                           alternatingRowStyle: "altRow",
+                           selectedRowStyle: "selectRow",
+                           columns: gridColumns)
+<div class="pagination">
+    @Html.PagedListPager(paginate, page => Url.Action("SearchResource",
+                           new
+                           {
+                               SearchText = ViewBag.SearchText,
+                               page,
+                               pageSize = paginate.PageSize
+
+                           }), PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "GET", UpdateTargetId = "divGridResource" }))
+</div>
+}
+else
+{
+<div style="color:red; margin-left:10px;">
+    Không có tài nguyên nào
+</div>
+}
+}
+<script type="text/javascript">
+    function deleteResource(id) {
+        if (!confirm("Bạn có chắc chắn muốn tài nguyên trò?")) {
+            return;
+        }
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("Delete", "Resource")',
+            data: { 'id': id },
+            success: function (data) {
+                CommonJS.alert(data);
+                searchResource();
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText);
+            }
+        });
+    }
+</script>

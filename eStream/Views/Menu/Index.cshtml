@@ -1,0 +1,92 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="ibox float-e-margins">
+            <div class="ibox-title">
+                @using (Ajax.BeginForm("Search", "Menu", new AjaxOptions
+                {
+                    HttpMethod = "get",
+                    UpdateTargetId = "divGridMenu"
+                }, new { id = "frmSearch", @class = "form-horizontal" }))
+                {
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                @Html.Label("Tên chức năng", new { @class = "control-label col-md-2" })
+                                <div class="col-md-10">
+                                    <div class="input-group with-border">
+                                        <input id="MissionNameSearch" name="MenuNameSearch" class="form-control" placeholder="Tên chức năng" type="text" />
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-default" type="submit"> <i class="fa fa-search"></i> Tìm kiếm</button>
+                                            <button class="btn btn-success" type="button" data-toggle="modal" data-target="#modal-AddOrEdit" onclick="PrepareAddOrEdit(-1)"><i class="fa fa-plus"></i> Thêm mới</button>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="ibox-content">
+                <div class="row">
+                    <div class="col-lg-12" id="divGridMenu">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="modal-AddOrEditMenu" class="modal fade" Period="dialog"></div>
+<script>
+    $(document).ready(function () {
+        Search();
+    });
+    function Search() {
+        $("#frmSearch").submit();
+    }
+
+    function PrepareAddOrEdit(id, addChild) {
+        var needAddChild = 0;
+        if (addChild) {
+            needAddChild = 1
+        }
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("PrepareAddOrEdit", "Menu")',
+            data: {
+                'id': id,
+                'addChild': needAddChild
+            },
+            success: function (result) {
+                $("#modal-AddOrEditMenu").html(result);
+                $("#modal-AddOrEditMenu").modal("show");
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText);
+            }
+        });
+    }
+
+    function deleteMenu(id) {
+        if (!confirm("Bạn có chắc chắn muốn xóa menu?")) {
+            return;
+        }
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("Delete", "Menu")',
+            data: {
+                'id': id
+            },
+            success: function (result) {
+                Search();
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText);
+            }
+        });
+    }
+</script>

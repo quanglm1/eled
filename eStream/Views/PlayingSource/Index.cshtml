@@ -1,0 +1,379 @@
+﻿@using eStream.Common.CommonClass
+@using eStream.Common.CommonObject
+@using eStream.Models
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    UserInfoBO user = SessionManager.GetUserInfoBO();
+    string unitName = user.UnitName;
+    int unitID = user.UnitLevel == GlobalConstant.UNIT_TYPE_PROVINCE ? 0 : user.UnitID.Value;
+    var listSourceType = GlobalCommon.PlayingSourceTypes();
+
+
+    string classSearch = "col-lg-9";
+    if (user.UnitLevel == GlobalConstant.UNIT_TYPE_VILLAGE)
+    {
+        classSearch = "col-lg-12";
+    }
+}
+
+<div class="row">
+    <div class="col-lg-3">
+        <div class="row">
+            <div class="col-md-12" id="divProvince">
+                @Html.Partial("../User/_Unit", ViewData["listDistrict"])
+            </div>
+            <div class="col-md-12" id="divDistrict">
+                @Html.Partial("../User/_Unit", ViewData["listCommune"])
+            </div>
+        </div>
+    </div>
+    <div class="@classSearch">
+        <div class="ibox float-e-margins">
+            <div class="ibox-title">
+                @if (!string.IsNullOrWhiteSpace(unitName))
+                {
+                    <h5 id="divTitle">Danh sách nguồn @unitName</h5>
+                }
+                else
+                {
+                    <h5 id="divTitle">Danh sách nguồn</h5>
+                }
+            </div>
+            <div class="ibox-content">
+                <div class="row">
+                    <div class="col-md-12 form-horizontal">
+                        @using (Ajax.BeginForm("SearchSource", "PlayingSource", new AjaxOptions
+                        {
+                            HttpMethod = "post",
+                            UpdateTargetId = "divGridSource"
+                        }, new { id = "frmSearch" }))
+                        {
+                            <input type="hidden" name="UnitID" id="UnitID" value="@unitID" />
+                            <input type="hidden" name="DirectoryID" id="DirectoryID" />
+                            <input type="hidden" name="SourceType" id="SourceType" />
+                            <div class="form-group">
+                                <div class="col-md-12">
+                                    @foreach (var s in listSourceType)
+                                    {
+                                        <button type="button" class="btn btn-default btn-source-type" onclick="changeSourceType(this, '@s.Value')">
+                                            <i class="@s.Icon"></i> @s.Text
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <div class="col-md-12">
+                                    <div class="input-group">
+                                        <input id="SourceName" name="SourceName" class="form-control" placeholder="Tên nguồn" type="text" />
+                                        <div class="input-group-btn">
+                                            <button class="btn btn-default" type="submit"> <i class="fa fa-search"></i> Tìm kiếm</button>
+                                            <div class="btn-group" role="group">
+                                                <button type="button" id="btnAddNew" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    <i class="fa fa-plus"></i> Thêm mới
+                                                    <span class="caret"></span>
+                                                </button>
+                                                <ul class="dropdown-menu" id="groupSourceFull">
+                                                    <li><a href="javascript: void(0)" onclick="openFolder(-1)"><i class="fa fa-folder-o"></i> Thư mục</a></li>
+                                                    <li><a href="javascript: void(0)" onclick="openFile()"><i class="fa fa-file-audio-o"></i> Tập tin</a></li>
+                                                    <li><a href="javascript: void(0)" onclick="openVoice()"><i class="fa fa-file-text-o"></i> Chuyển đổi từ giọng nói</a></li>
+                                                    <li><a href="javascript: void(0)" onclick="openUrl(-1)"><i class="fa fa-snowflake-o"></i> Kênh chuyển tiếp</a></li>
+                                                </ul>
+                                                <ul class="dropdown-menu" id="groupSourceFile" style="display:none">
+                                                    <li><a href="javascript: void(0)" onclick="openFolder(-1)"><i class="fa fa-folder-o"></i> Thư mục</a></li>
+                                                    <li><a href="javascript: void(0)" onclick="openFile()"><i class="fa fa-file-audio-o"></i> Tập tin</a></li>
+                                                    <li><a href="javascript: void(0)" onclick="openVoice()"><i class="fa fa-file-text-o"></i> Chuyển đổi từ giọng nói</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12" id="divGridSource">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal-folder" class="modal fade" role="dialog"></div>
+<div id="modal-url" class="modal fade" role="dialog"></div>
+<div id="modal-file" class="modal fade" role="dialog">
+    @Html.Partial("_AddFile")
+</div>
+<div id="modal-voice" class="modal fade" role="dialog">
+    @Html.Partial("_AddText")
+</div>
+<div id="mediaView" class="modal fade" data-backdrop="static" data-keyboard="false" role="dialog">
+    @Html.Partial("_Media")
+</div>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("select").chosen({ width: "100%" });
+        $(document).on('hide.bs.modal', '#mediaView', function () {
+            stopNow();
+        });
+        choiceUnit($("#divProvince #li_" + "@unitID"), '@unitName', 1);
+        setDirectory($("#frmSearch #DirectoryID").val());
+    });
+    function searchSource() {
+        $("#frmSearch").submit();
+    }
+
+    function changeSourceType(btn, sourceType) {
+        $(".btn-source-type").removeClass("btn-primary");
+        $(btn).removeClass("btn-default");
+        $(btn).addClass("btn-primary");
+        $("#frmSearch #SourceType").val(sourceType);
+        searchSource();
+    }
+
+    function displayFolderBack() {
+        var directoryId = $("#frmSearch #DirectoryID").val();
+        $("#groupSourceFile").css('display', 'none');
+        $("#groupSourceFull").css('display', 'none');
+        if (directoryId == "" || directoryId == "0") {
+            $("#groupSourceFull").css('display', '');
+        } else {
+            $("#groupSourceFile").css('display', '');
+        }
+    }
+
+    function setDirectory(fileId) {
+        $("#frmSearch #DirectoryID").val(fileId);
+        displayFolderBack();
+        searchSource();
+    }
+
+    function backFolder() {
+        var directoryId = $("#frmSearch #DirectoryID").val();
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("GetFolder", "PlayingSource")',
+            data: {
+                'id': directoryId
+            },
+            success: function (result) {
+                $("#frmSearch #DirectoryID").val(result);
+                displayFolderBack();
+                searchSource();
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText);
+            }
+        });
+    }
+
+    function openFolder(id) {
+        var directoryId = $("#frmSearch #DirectoryID").val();
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("OpenAddOrEditFolder", "PlayingSource")',
+            data: {
+                'id': id, 'directoryId': directoryId
+            },
+            success: function (result) {
+                $("#modal-folder").html(result);
+                $("#modal-folder").modal("show");
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText);
+            }
+        });
+    }
+
+    function openSource(id) {
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("OpenAddOrEditSource", "PlayingSource")',
+            data: {
+                'id': id
+            },
+            success: function (result) {
+                $("#modal-folder").html(result);
+                $("#modal-folder").modal("show");
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText);
+            }
+        });
+    }
+
+    function openFile() {
+        $("#modal-file #AttachFileName").val("");
+        $("#modal-file").modal("show");
+    }
+
+    function openVoice() {
+        $("#modal-voice #Title").val("");
+        $("#modal-voice #Text").val("");
+        $("#modal-voice #DirectoryId").val($("#frmSearch #DirectoryID").val());
+        $("#modal-voice").modal("show");
+    }
+
+    function openUrl(id) {
+        var unitID = $("#frmSearch #UnitID").val();
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("OpenAddOrEdit", "Channel")',
+            data: { 'id': id, 'unitID': unitID },
+            success: function (result) {
+                $("#modal-url").html(result);
+                $("#modal-url").modal("show");
+            },
+            error: function (xhr) {
+                CommonJS.alert(xhr.responseText);
+            }
+        });
+    }
+    var hls = null;
+    function play(id, url, title, audio) {
+        $("#mediaPlayTitle").html(title);
+        $(audio).show();
+        if (url != null && url != '' && Hls.isSupported()) {
+            hls = new Hls();
+            hls.loadSource(url);
+            hls.attachMedia(audio);
+            hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                audio.play();
+            });
+        }
+        else {
+            var trueUrl = url;
+            if (url == null || url == "") {
+                trueUrl = "/PlayingSource/Download?play=1&FileID=" + id;
+            }
+            audio.src = trueUrl;
+            audio.addEventListener("loadedmetadata", function () {
+                audio.play();
+            });
+        }
+        $("#mediaView").modal("show");
+    }
+    function playAudioNow(id, url, title) {
+        var audio = document.getElementById("Audio");
+        play(id, url, title, audio);
+    }
+    function playVideoNow(id, url, title) {
+        var video = document.getElementById("Video");
+        play(id, url, title, video);
+    }
+    function viewImage(id, title) {
+        var image = document.getElementById("ImagePlay");
+        $("#ImagePlay").show();
+        $("#mediaPlayTitle").html(title);
+        var trueUrl = "/PlayingSource/Download?play=1&FileID=" + id;
+        image.src = trueUrl;
+        $("#mediaView").modal("show");
+    }
+
+    function stopNow() {
+        $("#ImagePlay").hide();
+        $("#Audio").hide();
+        $("#Video").hide();
+        var audio = document.getElementById("Audio");
+        if (audio) {
+            audio.pause();
+            audio.currentTime = 0;
+            if (hls != null) {
+                hls.stopLoad();
+            }
+        }
+        var video = document.getElementById("Video");
+        if (video) {
+            video.pause();
+            video.currentTime = 0;
+            if (hls != null) {
+                hls.stopLoad();
+            }
+        }
+    }
+
+
+    function onSuccessAddOrUpdateChannel(msg) {
+        CommonJS.alert(msg);
+        $("#modal-url").modal("toggle");
+        searchSource();
+    }
+
+    function onFailAddOrUpdateChannel(xhr) {
+        CommonJS.alert(xhr.responseText);
+    }
+
+    function choiceUnit(item, unitName, isLoadChild) {
+        var id = $(item).attr('val');
+        $("#groupSourceFile").css('display', 'none');
+        $("#groupSourceFull").css('display', 'none');
+        $("#btnAddNew").hide();
+        if (id == @unitID) {
+            $("#groupSourceFile").css('display', '');
+            $("#groupSourceFull").css('display', '');
+            $("#btnAddNew").show();
+        }
+        var oldUnitId = $("#frmSearch #UnitID").val();
+        if (id != oldUnitId) {
+            $("#frmSearch #DirectoryID").val("");
+            displayFolderBack();
+        }
+        setUnitAndSearch(item);
+        if (isLoadChild != undefined && isLoadChild != null && isLoadChild == 1) {            
+            if (id > 0) {
+                // Load lai cay don vi
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("LoadUnit", "User")',
+                    data: { "UnitID": id, "full": 1 },
+                    success: function (data) {
+                        $("#divDistrict").html(data);
+                        var curItem = $("#divDistrict #li_" + "@unitID");
+                        setActive(curItem);
+                    },
+                    error: function (xhr) {
+                        CommonJS.alert(xhr.responseText, false);
+                    }
+                });
+            } else {
+                $("#divDistrict").html("");
+            }
+        }
+    }
+
+    function setUnitAndSearch(item) {
+        var id = $(item).attr('val');
+        $("#frmSearch #UnitID").val(id);
+        // Thiet lap active
+        setActive(item);
+        // Tim kiem thiet bi
+        searchSource();
+    }
+
+    function setActive(item) {
+        var li = $(item).parent();
+        $(item).removeClass("active");
+        li.find("a").each(function () {
+            $(this).removeClass("active");
+            var i = $(this).find("i:first");
+            var iClass = i.attr('class');
+            if (iClass != undefined && iClass != '') {
+                i.removeClass(iClass);
+                iClass = iClass.replace(/\-o/g, "");
+                i.addClass(iClass);
+            }
+        });
+        $(item).addClass("active");
+        var iChild = $(item).find("i:first");
+        var iChildClass = iChild.attr('class');
+        if (iChildClass != undefined && iChildClass != '') {
+            if (!iChildClass.endsWith("-o")) {
+                iChild.removeClass(iChildClass);
+                iChildClass += "-o";
+                iChild.addClass(iChildClass);
+            }
+        }
+    }
+</script>

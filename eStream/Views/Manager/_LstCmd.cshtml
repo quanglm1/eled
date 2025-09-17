@@ -1,0 +1,17 @@
+﻿@using eStream.Common.CommonClass;
+@using eStream.Models;
+@using PagedList;
+@using PagedList.Mvc;
+@{
+    string cmd = ViewData["cmd"] as string;
+}
+@if (!string.IsNullOrWhiteSpace(cmd))
+{
+    <textarea style="height: 450px" readonly class="trans">@cmd</textarea>
+}
+else
+{
+    <div style="color:red; margin-left:10px;">
+        Không có dữ liệu
+    </div>
+}

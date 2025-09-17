@@ -1,0 +1,87 @@
+﻿@using eStream.Models
+@using eStream.Common.CommonObject
+@using eStream.Common.CommonClass
+@using Model;
+@{
+    UserInfoBO user = SessionManager.GetUserInfoBO();
+    UnitModel firstUnit = Model.Any() ? Model[0] : null;
+    string choiceUnit = ViewData["choiceUnit"] == null ? "choiceUnit" : (string)ViewData["choiceUnit"];
+    Unit province = (Unit)ViewData["province"];
+    int loadRoot = ((int?)ViewData["loadRoot"]).GetValueOrDefault();
+    string provinceName = province != null ? province.UnitName : GlobalConstant.ALL_PROVINCE_NAME;
+    string classProvince = loadRoot == 1 ? "list-group-item active" : "list-group-item";
+    var firstProvince = firstUnit != null && firstUnit.UnitLevel == GlobalConstant.UNIT_TYPE_PROVINCE;
+    string iSecond;
+    if (loadRoot == 1)
+    {
+        iSecond = "fa fa-file";
+    }
+    else
+    {
+        iSecond = firstProvince ? "fa fa-file-o" : "fa fa-file";
+    }
+    int isLoadChild = (firstUnit != null && firstUnit.UnitLevel == GlobalConstant.UNIT_TYPE_PROVINCE) ? GlobalConstant.IS_ACTIVE : 0;
+    if (isLoadChild == 0 && (Model.Count > 1 && Model[1].UnitLevel == GlobalConstant.UNIT_TYPE_DISTRICT))
+    {
+        isLoadChild = 1;
+    }
+}
+@model List<UnitModel>
+@if (Model.Any())
+{
+    <div class="ibox">
+        <div class="ibox-content no-padding">
+            <div class="list-group">
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    UnitModel unit = Model[i];
+                    var funcName = choiceUnit + "(this, '" + unit.UnitName + "', " + isLoadChild + ")";
+                    if (i == 0)
+                    {
+                        if (firstUnit.UnitLevel == GlobalConstant.UNIT_TYPE_PROVINCE)
+                        {
+                            <a href="javascript:void(0)" val="@unit.UnitID" id="li_@unit.UnitID" onclick="@funcName" class="@classProvince"><i class="fa fa-folder"></i> @provinceName</a>
+                        }
+                        else if (firstUnit.UnitLevel == GlobalConstant.UNIT_TYPE_DISTRICT)
+                        {
+                            <a href="javascript:void(0)" class="list-group-item active" onclick="@funcName" val="@unit.UnitID" id="li_@unit.UnitID"><i class="fa fa-file-o"></i> @unit.UnitName</a>
+                        }
+                        else if (firstUnit.UnitLevel == GlobalConstant.UNIT_TYPE_COMMUNE)
+                        {
+                            <a href="javascript:void(0)" val="@unit.UnitID" id="li_@unit.UnitID" class="list-group-item active"> <i class="fa fa-folder"></i> @unit.UnitName</a>
+                        }
+                    }
+                    else
+                    {
+                        if (i == 1 && ((user.UnitLevel == GlobalConstant.UNIT_TYPE_PROVINCE && unit.UnitLevel == GlobalConstant.UNIT_TYPE_DISTRICT)
+                            || user.UnitLevel == GlobalConstant.UNIT_TYPE_DISTRICT && unit.UnitLevel == GlobalConstant.UNIT_TYPE_COMMUNE))
+                        {
+                            var cls = "list-group-item";
+                            if (unit.UnitLevel == GlobalConstant.UNIT_TYPE_DISTRICT && firstProvince && loadRoot != 1)
+                            {
+                                cls += " active";
+                            }
+                            <a href="javascript:void(0)" val="@unit.UnitID" class="@cls" onclick="@funcName" id="li_@unit.UnitID">
+                                @if (unit.UnitLevel != GlobalConstant.UNIT_TYPE_COMMUNE)
+                                {
+                                    <i class="@iSecond"></i>
+                                }
+                                @unit.UnitName
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="javascript:void(0)" val="@unit.UnitID" class="list-group-item" onclick="@funcName" id="li_@unit.UnitID">
+                                @if (unit.UnitLevel != GlobalConstant.UNIT_TYPE_COMMUNE)
+                                {
+                                    <i class="fa fa-file"></i>
+                                }
+                                @unit.UnitName
+                            </a>
+                        }
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
