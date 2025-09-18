@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-    <Schema Namespace="Model.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2008" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+    <Schema Namespace="Model.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="ActionCat">
           <Key>
             <PropertyRef Name="ID" />
@@ -686,65 +686,6 @@
           <Property Name="Value" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="Role" Type="Int32" />
         </EntityType>
-        <EntityType Name="Device">
-          <Key>
-            <PropertyRef Name="DeviceID" />
-          </Key>
-          <Property Name="DeviceID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="DeviceCode" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <Property Name="DeviceName" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="ManagerName" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="Status" Type="Int32" Nullable="false" />
-          <Property Name="ManagerPhone" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
-          <Property Name="SimNumber" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <Property Name="IsOnline" Type="Int32" />
-          <Property Name="IsUpdateOS" Type="Int32" />
-          <Property Name="IsRestart" Type="Int32" />
-          <Property Name="UnitID" Type="Int32" />
-          <Property Name="CreateDate" Type="DateTime" Nullable="false" Precision="3" />
-          <Property Name="OSPath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <Property Name="IsShutdown" Type="Int32" />
-          <Property Name="IsChangeVolume" Type="Int32" />
-          <Property Name="IsChangeSyncTime" Type="Int32" />
-          <Property Name="IsChangeDomain" Type="Int32" />
-          <Property Name="IsSendVersion" Type="Int32" />
-          <Property Name="Version" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <Property Name="IsRequestStop" Type="Int32" />
-          <Property Name="IsRequestStart" Type="Int32" />
-          <Property Name="Volume" Type="Int32" />
-          <Property Name="Bitrate" Type="Int32" />
-          <Property Name="IsSMS" Type="Int32" />
-          <Property Name="SyncTime" Type="Int32" />
-          <Property Name="SmsScheduleID" Type="Int32" />
-          <Property Name="SmsTime" Type="DateTime" Precision="0" />
-          <Property Name="NoVov" Type="Int32" />
-          <Property Name="IsStoping" Type="Int32" />
-          <Property Name="IsChangeTimer" Type="Int32" />
-          <Property Name="Timer" Type="Int32" />
-          <Property Name="FullDeviceCode" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <Property Name="IsRequestForceStop" Type="Int32" />
-          <Property Name="LastSyncDate" Type="DateTime" Precision="0" />
-          <Property Name="DeviceType" Type="Int32" />
-          <Property Name="IsFmSwitchOn" Type="Int32" />
-          <Property Name="IsFmSwitchOff" Type="Int32" />
-          <Property Name="IsFmStart" Type="Int32" />
-          <Property Name="IsSupportFm" Type="Int32" />
-          <Property Name="Sound" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
-          <Property Name="FmFreq" Type="Double" />
-          <Property Name="IsFmFreq" Type="Int32" />
-          <Property Name="SimSer" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
-          <Property Name="ProSmsID" Type="Int32" />
-          <Property Name="ChangeConn" Type="Int32" />
-          <Property Name="ConnType" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
-          <Property Name="CmdID" Type="Int32" />
-          <NavigationProperty Name="Unit" Relationship="Self.FK_Decice_Unit" FromRole="Device" ToRole="Unit" />
-          <NavigationProperty Name="DeviceLog" Relationship="Self.FK_DeviceLog_Device" FromRole="Device" ToRole="DeviceLog" />
-          <Property Name="NoVOV" Type="Int32" />
-          <Property Name="GpsLoc" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
-          <Property Name="SystemResetTime" Type="DateTime" Precision="7" />
-          <Property Name="LevelSwitch" Type="Int32" />
-          <Property Name="IsChangeLevelSwitch" Type="Int32" />
-        </EntityType>
         <EntityType Name="DeviceCmd">
           <Key>
             <PropertyRef Name="ID" />
@@ -782,7 +723,7 @@
           <Property Name="PlayingSource" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
           <Property Name="PlayingType" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
           <Property Name="LiveSource" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
-          <NavigationProperty Name="Device" Relationship="Self.FK_DeviceLog_Device" FromRole="DeviceLog" ToRole="Device" />
+          <NavigationProperty Name="Device" Relationship="Model.FK_DeviceLog_Device" FromRole="DeviceLog" ToRole="Device" />
         </EntityType>
         <EntityType Name="DevicePlayingFmTime">
           <Key>
@@ -854,28 +795,6 @@
           <Property Name="FmFreq" Type="Double" />
           <Property Name="MediaType" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
           <Property Name="CreationDate" Type="DateTime" Precision="3" />
-        </EntityType>
-        <EntityType Name="Live">
-          <Key>
-            <PropertyRef Name="LiveID" />
-          </Key>
-          <Property Name="LiveID" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="UnitID" Type="Int32" Nullable="false" />
-          <Property Name="CreatedDate" Type="DateTime" Nullable="false" Precision="3" />
-          <Property Name="Status" Type="Int32" />
-          <Property Name="LiveType" Type="Int32" Nullable="false" />
-          <Property Name="ChannelID" Type="Int32" />
-          <Property Name="PlayTime" Type="DateTime" Precision="3" />
-          <Property Name="IsChangeFile" Type="Int32" />
-          <Property Name="IsStreaming" Type="Int32" />
-          <Property Name="LiveSource" Type="Int32" />
-          <Property Name="StreamingFolder" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
-          <Property Name="TotalDuration" Type="Double" />
-          <Property Name="Url" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
-          <Property Name="PlayType" Type="Int32" />
-          <Property Name="SourceNewsID" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
-          <Property Name="ThoiLuongPhat" Type="Double" />
-          <Property Name="BanTinID" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
         </EntityType>
         <EntityType Name="LiveDevice">
           <Key>
@@ -973,29 +892,6 @@
           <Property Name="SplitedFolder" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
           <Property Name="Duration" Type="Double" />
           <Property Name="SourceName" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-        </EntityType>
-        <EntityType Name="Program">
-          <Key>
-            <PropertyRef Name="ProgramID" />
-          </Key>
-          <Property Name="ProgramID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="Status" Type="Int32" />
-          <Property Name="UnitID" Type="Int32" Nullable="false" />
-          <Property Name="ScheduleDayID" Type="Int32" Nullable="false" />
-          <Property Name="ExecuteDate" Type="DateTime" Precision="0" />
-          <Property Name="FileName" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <Property Name="FileUrl" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <Property Name="Duration" Type="Double" />
-          <Property Name="SplitedFolder" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <Property Name="CreatedUser" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
-          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
-          <Property Name="Title" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
-          <Property Name="NumberOrder" Type="Int32" />
-          <Property Name="PlayingSourceID" Type="Int64" />
-          <Property Name="LoopNumber" Type="Int32" />
-          <Property Name="ProgramType" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
-          <Property Name="ForwardUrl" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <Property Name="SourceNewsID" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
         </EntityType>
         <EntityType Name="ProgramChanel">
           <Key>
@@ -1174,8 +1070,8 @@
           <Property Name="ParentID" Type="Int32" />
           <Property Name="UnitPath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
           <Property Name="UnitCode" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-          <NavigationProperty Name="Device" Relationship="Self.FK_Decice_Unit" FromRole="Unit" ToRole="Device" />
           <NavigationProperty Name="User" Relationship="Self.FK_User_Unit" FromRole="Unit" ToRole="User" />
+          <NavigationProperty Name="Device" Relationship="Model.FK_Decice_Unit" FromRole="Unit" ToRole="Device" />
         </EntityType>
         <EntityType Name="User">
           <Key>
@@ -1223,30 +1119,6 @@
           <Property Name="Code" Type="String" MaxLength="255" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="DisplayName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
         </EntityType>
-        <Association Name="FK_Decice_Unit">
-          <End Role="Unit" Type="Self.Unit" Multiplicity="0..1" />
-          <End Role="Device" Type="Self.Device" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Unit">
-              <PropertyRef Name="UnitID" />
-            </Principal>
-            <Dependent Role="Device">
-              <PropertyRef Name="UnitID" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
-        <Association Name="FK_DeviceLog_Device">
-          <End Role="Device" Type="Self.Device" Multiplicity="1" />
-          <End Role="DeviceLog" Type="Self.DeviceLog" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="Device">
-              <PropertyRef Name="DeviceID" />
-            </Principal>
-            <Dependent Role="DeviceLog">
-              <PropertyRef Name="DeviceID" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_User_Unit">
           <End Role="Unit" Type="Self.Unit" Multiplicity="0..1" />
           <End Role="User" Type="Self.User" Multiplicity="*" />
@@ -1263,7 +1135,6 @@
           <EntitySet Name="ActionCat" EntityType="Self.ActionCat" />
           <EntitySet Name="ActionLog" EntityType="Self.ActionLog" />
           <EntitySet Name="Command" EntityType="Self.Command" />
-          <EntitySet Name="Device" EntityType="Self.Device" />
           <EntitySet Name="DeviceCmd" EntityType="Self.DeviceCmd" />
           <EntitySet Name="DeviceConfig" EntityType="Self.DeviceConfig" />
           <EntitySet Name="DeviceLog" EntityType="Self.DeviceLog" />
@@ -1272,7 +1143,6 @@
           <EntitySet Name="DeviceSms" EntityType="Self.DeviceSms" />
           <EntitySet Name="FileStorage" EntityType="Self.FileStorage" />
           <EntitySet Name="ForwardChanel" EntityType="Self.ForwardChanel" />
-          <EntitySet Name="Live" EntityType="Self.Live" />
           <EntitySet Name="LiveDevice" EntityType="Self.LiveDevice" />
           <EntitySet Name="LiveFile" EntityType="Self.LiveFile" />
           <EntitySet Name="LiveStreaming" EntityType="Self.LiveStreaming" />
@@ -1281,7 +1151,6 @@
           <EntitySet Name="OrderConfig" EntityType="Self.OrderConfig" />
           <EntitySet Name="Permission" EntityType="Self.Permission" />
           <EntitySet Name="PlayingSource" EntityType="Self.PlayingSource" />
-          <EntitySet Name="Program" EntityType="Self.Program" />
           <EntitySet Name="ProgramChanel" EntityType="Self.ProgramChanel" />
           <EntitySet Name="ProgramLoop" EntityType="Self.ProgramLoop" />
           <EntitySet Name="ProMessage" EntityType="Self.ProMessage" />
@@ -1299,19 +1168,147 @@
           <EntitySet Name="User" EntityType="Self.User" />
           <EntitySet Name="UserRole" EntityType="Self.UserRole" />
           <EntitySet Name="Voice" EntityType="Self.Voice" />
-          <AssociationSet Name="FK_Decice_Unit" Association="Self.FK_Decice_Unit">
-            <End Role="Unit" EntitySet="Unit" />
-            <End Role="Device" EntitySet="Device" />
-          </AssociationSet>
-          <AssociationSet Name="FK_DeviceLog_Device" Association="Self.FK_DeviceLog_Device">
-            <End Role="Device" EntitySet="Device" />
-            <End Role="DeviceLog" EntitySet="DeviceLog" />
-          </AssociationSet>
           <AssociationSet Name="FK_User_Unit" Association="Self.FK_User_Unit">
             <End Role="Unit" EntitySet="Unit" />
             <End Role="User" EntitySet="User" />
           </AssociationSet>
+          <EntitySet Name="Live" EntityType="Model.Live" />
+          <EntitySet Name="Program" EntityType="Model.Program" />
+          <EntitySet Name="Device" EntityType="Model.Device" />
+          <AssociationSet Name="FK_Decice_Unit" Association="Model.FK_Decice_Unit">
+            <End Role="Unit" EntitySet="Unit" />
+            <End Role="Device" EntitySet="Device" />
+          </AssociationSet>
+          <AssociationSet Name="FK_DeviceLog_Device" Association="Model.FK_DeviceLog_Device">
+            <End Role="Device" EntitySet="Device" />
+            <End Role="DeviceLog" EntitySet="DeviceLog" />
+          </AssociationSet>
         </EntityContainer>
+        <EntityType Name="Live">
+          <Key>
+            <PropertyRef Name="LiveID" />
+          </Key>
+          <Property Name="LiveID" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UnitID" Type="Int32" Nullable="false" />
+          <Property Name="CreatedDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="Status" Type="Int32" />
+          <Property Name="LiveType" Type="Int32" Nullable="false" />
+          <Property Name="ChannelID" Type="Int32" />
+          <Property Name="PlayTime" Type="DateTime" Precision="3" />
+          <Property Name="IsChangeFile" Type="Int32" />
+          <Property Name="IsStreaming" Type="Int32" />
+          <Property Name="LiveSource" Type="Int32" />
+          <Property Name="StreamingFolder" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="TotalDuration" Type="Double" />
+          <Property Name="PlayType" Type="Int32" />
+          <Property Name="Url" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="ThoiLuongPhat" Type="Double" />
+          <Property Name="BanTinID" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="Program">
+          <Key>
+            <PropertyRef Name="ProgramID" />
+          </Key>
+          <Property Name="ProgramID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Status" Type="Int32" />
+          <Property Name="UnitID" Type="Int32" Nullable="false" />
+          <Property Name="ScheduleDayID" Type="Int32" Nullable="false" />
+          <Property Name="ExecuteDate" Type="DateTime" Precision="0" />
+          <Property Name="FileName" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="FileUrl" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="Duration" Type="Double" />
+          <Property Name="SplitedFolder" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedUser" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="Title" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="NumberOrder" Type="Int32" />
+          <Property Name="PlayingSourceID" Type="Int64" />
+          <Property Name="LoopNumber" Type="Int32" />
+          <Property Name="ProgramType" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ForwardUrl" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+        </EntityType>
+        <EntityType Name="Device">
+          <Key>
+            <PropertyRef Name="DeviceID" />
+          </Key>
+          <Property Name="DeviceID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="DeviceCode" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="DeviceName" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="ManagerName" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Status" Type="Int32" Nullable="false" />
+          <Property Name="ManagerPhone" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="SimNumber" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="IsOnline" Type="Int32" />
+          <Property Name="IsUpdateOS" Type="Int32" />
+          <Property Name="IsRestart" Type="Int32" />
+          <Property Name="UnitID" Type="Int32" />
+          <Property Name="CreateDate" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="OSPath" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="IsShutdown" Type="Int32" />
+          <Property Name="IsChangeVolume" Type="Int32" />
+          <Property Name="IsChangeSyncTime" Type="Int32" />
+          <Property Name="IsChangeDomain" Type="Int32" />
+          <Property Name="IsSendVersion" Type="Int32" />
+          <Property Name="Version" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="IsRequestStop" Type="Int32" />
+          <Property Name="IsRequestStart" Type="Int32" />
+          <Property Name="Volume" Type="Int32" />
+          <Property Name="Bitrate" Type="Int32" />
+          <Property Name="IsSMS" Type="Int32" />
+          <Property Name="SyncTime" Type="Int32" />
+          <Property Name="SmsScheduleID" Type="Int32" />
+          <Property Name="SmsTime" Type="DateTime" Precision="0" />
+          <Property Name="NoVOV" Type="Int32" />
+          <Property Name="IsStoping" Type="Int32" />
+          <Property Name="IsChangeTimer" Type="Int32" />
+          <Property Name="Timer" Type="Int32" />
+          <Property Name="FullDeviceCode" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="IsRequestForceStop" Type="Int32" />
+          <Property Name="LastSyncDate" Type="DateTime" Precision="0" />
+          <Property Name="DeviceType" Type="Int32" />
+          <Property Name="IsFmSwitchOn" Type="Int32" />
+          <Property Name="IsFmSwitchOff" Type="Int32" />
+          <Property Name="FmFreq" Type="Double" />
+          <Property Name="IsFmFreq" Type="Int32" />
+          <Property Name="IsFmStart" Type="Int32" />
+          <Property Name="IsSupportFm" Type="Int32" />
+          <Property Name="Sound" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="SimSer" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ProSmsID" Type="Int32" />
+          <Property Name="ChangeConn" Type="Int32" />
+          <Property Name="ConnType" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="CmdID" Type="Int32" />
+          <Property Name="GpsLoc" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="SystemResetTime" Type="DateTime" Precision="7" />
+          <Property Name="LevelSwitch" Type="Int32" />
+          <Property Name="IsChangeLevelSwitch" Type="Int32" />
+          <NavigationProperty Name="Unit" Relationship="Model.FK_Decice_Unit" FromRole="Device" ToRole="Unit" />
+          <NavigationProperty Name="DeviceLog" Relationship="Model.FK_DeviceLog_Device" FromRole="Device" ToRole="DeviceLog" />
+        </EntityType>
+        <Association Name="FK_Decice_Unit">
+          <End Type="Model.Unit" Role="Unit" Multiplicity="0..1" />
+          <End Type="Model.Device" Role="Device" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Unit">
+              <PropertyRef Name="UnitID" />
+            </Principal>
+            <Dependent Role="Device">
+              <PropertyRef Name="UnitID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_DeviceLog_Device">
+          <End Type="Model.Device" Role="Device" Multiplicity="1" />
+          <End Type="Model.DeviceLog" Role="DeviceLog" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Device">
+              <PropertyRef Name="DeviceID" />
+            </Principal>
+            <Dependent Role="DeviceLog">
+              <PropertyRef Name="DeviceID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1348,63 +1345,6 @@
                 <ScalarProperty Name="Name" ColumnName="Name" />
                 <ScalarProperty Name="Value" ColumnName="Value" />
                 <ScalarProperty Name="Role" ColumnName="Role" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="Device">
-            <EntityTypeMapping TypeName="Model.Device">
-              <MappingFragment StoreEntitySet="Device">
-                <ScalarProperty Name="IsChangeLevelSwitch" ColumnName="IsChangeLevelSwitch" />
-                <ScalarProperty Name="LevelSwitch" ColumnName="LevelSwitch" />
-                <ScalarProperty Name="SystemResetTime" ColumnName="SystemResetTime" />
-                <ScalarProperty Name="GpsLoc" ColumnName="GpsLoc" />
-                <ScalarProperty Name="NoVOV" ColumnName="NoVOV" />
-                <ScalarProperty Name="DeviceID" ColumnName="DeviceID" />
-                <ScalarProperty Name="DeviceCode" ColumnName="DeviceCode" />
-                <ScalarProperty Name="DeviceName" ColumnName="DeviceName" />
-                <ScalarProperty Name="ManagerName" ColumnName="ManagerName" />
-                <ScalarProperty Name="Status" ColumnName="Status" />
-                <ScalarProperty Name="ManagerPhone" ColumnName="ManagerPhone" />
-                <ScalarProperty Name="SimNumber" ColumnName="SimNumber" />
-                <ScalarProperty Name="IsOnline" ColumnName="IsOnline" />
-                <ScalarProperty Name="IsUpdateOS" ColumnName="IsUpdateOS" />
-                <ScalarProperty Name="IsRestart" ColumnName="IsRestart" />
-                <ScalarProperty Name="UnitID" ColumnName="UnitID" />
-                <ScalarProperty Name="CreateDate" ColumnName="CreateDate" />
-                <ScalarProperty Name="OSPath" ColumnName="OSPath" />
-                <ScalarProperty Name="IsShutdown" ColumnName="IsShutdown" />
-                <ScalarProperty Name="IsChangeVolume" ColumnName="IsChangeVolume" />
-                <ScalarProperty Name="IsChangeSyncTime" ColumnName="IsChangeSyncTime" />
-                <ScalarProperty Name="IsChangeDomain" ColumnName="IsChangeDomain" />
-                <ScalarProperty Name="IsSendVersion" ColumnName="IsSendVersion" />
-                <ScalarProperty Name="Version" ColumnName="Version" />
-                <ScalarProperty Name="IsRequestStop" ColumnName="IsRequestStop" />
-                <ScalarProperty Name="IsRequestStart" ColumnName="IsRequestStart" />
-                <ScalarProperty Name="Volume" ColumnName="Volume" />
-                <ScalarProperty Name="Bitrate" ColumnName="Bitrate" />
-                <ScalarProperty Name="IsSMS" ColumnName="IsSMS" />
-                <ScalarProperty Name="SyncTime" ColumnName="SyncTime" />
-                <ScalarProperty Name="SmsScheduleID" ColumnName="SmsScheduleID" />
-                <ScalarProperty Name="SmsTime" ColumnName="SmsTime" />
-                <ScalarProperty Name="IsStoping" ColumnName="IsStoping" />
-                <ScalarProperty Name="IsChangeTimer" ColumnName="IsChangeTimer" />
-                <ScalarProperty Name="Timer" ColumnName="Timer" />
-                <ScalarProperty Name="FullDeviceCode" ColumnName="FullDeviceCode" />
-                <ScalarProperty Name="IsRequestForceStop" ColumnName="IsRequestForceStop" />
-                <ScalarProperty Name="LastSyncDate" ColumnName="LastSyncDate" />
-                <ScalarProperty Name="DeviceType" ColumnName="DeviceType" />
-                <ScalarProperty Name="IsFmSwitchOn" ColumnName="IsFmSwitchOn" />
-                <ScalarProperty Name="IsFmSwitchOff" ColumnName="IsFmSwitchOff" />
-                <ScalarProperty Name="IsFmStart" ColumnName="IsFmStart" />
-                <ScalarProperty Name="IsSupportFm" ColumnName="IsSupportFm" />
-                <ScalarProperty Name="Sound" ColumnName="Sound" />
-                <ScalarProperty Name="FmFreq" ColumnName="FmFreq" />
-                <ScalarProperty Name="IsFmFreq" ColumnName="IsFmFreq" />
-                <ScalarProperty Name="SimSer" ColumnName="SimSer" />
-                <ScalarProperty Name="ProSmsID" ColumnName="ProSmsID" />
-                <ScalarProperty Name="ChangeConn" ColumnName="ChangeConn" />
-                <ScalarProperty Name="ConnType" ColumnName="ConnType" />
-                <ScalarProperty Name="CmdID" ColumnName="CmdID" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -1525,28 +1465,6 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <EntitySetMapping Name="Live">
-            <EntityTypeMapping TypeName="Model.Live">
-              <MappingFragment StoreEntitySet="Live">
-                <ScalarProperty Name="BanTinID" ColumnName="BanTinID" />
-                <ScalarProperty Name="ThoiLuongPhat" ColumnName="ThoiLuongPhat" />
-                <ScalarProperty Name="LiveID" ColumnName="LiveID" />
-                <ScalarProperty Name="UnitID" ColumnName="UnitID" />
-                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
-                <ScalarProperty Name="Status" ColumnName="Status" />
-                <ScalarProperty Name="LiveType" ColumnName="LiveType" />
-                <ScalarProperty Name="ChannelID" ColumnName="ChannelID" />
-                <ScalarProperty Name="PlayTime" ColumnName="PlayTime" />
-                <ScalarProperty Name="IsChangeFile" ColumnName="IsChangeFile" />
-                <ScalarProperty Name="IsStreaming" ColumnName="IsStreaming" />
-                <ScalarProperty Name="LiveSource" ColumnName="LiveSource" />
-                <ScalarProperty Name="StreamingFolder" ColumnName="StreamingFolder" />
-                <ScalarProperty Name="TotalDuration" ColumnName="TotalDuration" />
-                <ScalarProperty Name="Url" ColumnName="Url" />
-                <ScalarProperty Name="PlayType" ColumnName="PlayType" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <EntitySetMapping Name="LiveDevice">
             <EntityTypeMapping TypeName="Model.LiveDevice">
               <MappingFragment StoreEntitySet="LiveDevice">
@@ -1649,29 +1567,6 @@
                 <ScalarProperty Name="SplitedFolder" ColumnName="SplitedFolder" />
                 <ScalarProperty Name="Duration" ColumnName="Duration" />
                 <ScalarProperty Name="SourceName" ColumnName="SourceName" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
-          <EntitySetMapping Name="Program">
-            <EntityTypeMapping TypeName="Model.Program">
-              <MappingFragment StoreEntitySet="Program">
-                <ScalarProperty Name="ProgramID" ColumnName="ProgramID" />
-                <ScalarProperty Name="Status" ColumnName="Status" />
-                <ScalarProperty Name="UnitID" ColumnName="UnitID" />
-                <ScalarProperty Name="ScheduleDayID" ColumnName="ScheduleDayID" />
-                <ScalarProperty Name="ExecuteDate" ColumnName="ExecuteDate" />
-                <ScalarProperty Name="FileName" ColumnName="FileName" />
-                <ScalarProperty Name="FileUrl" ColumnName="FileUrl" />
-                <ScalarProperty Name="Duration" ColumnName="Duration" />
-                <ScalarProperty Name="SplitedFolder" ColumnName="SplitedFolder" />
-                <ScalarProperty Name="CreatedUser" ColumnName="CreatedUser" />
-                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
-                <ScalarProperty Name="Title" ColumnName="Title" />
-                <ScalarProperty Name="NumberOrder" ColumnName="NumberOrder" />
-                <ScalarProperty Name="PlayingSourceID" ColumnName="PlayingSourceID" />
-                <ScalarProperty Name="LoopNumber" ColumnName="LoopNumber" />
-                <ScalarProperty Name="ProgramType" ColumnName="ProgramType" />
-                <ScalarProperty Name="ForwardUrl" ColumnName="ForwardUrl" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
@@ -1915,6 +1810,108 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
+          <EntitySetMapping Name="Live">
+            <EntityTypeMapping TypeName="Model.Live">
+              <MappingFragment StoreEntitySet="Live">
+                <ScalarProperty Name="BanTinID" ColumnName="BanTinID" />
+                <ScalarProperty Name="ThoiLuongPhat" ColumnName="ThoiLuongPhat" />
+                <ScalarProperty Name="Url" ColumnName="Url" />
+                <ScalarProperty Name="PlayType" ColumnName="PlayType" />
+                <ScalarProperty Name="TotalDuration" ColumnName="TotalDuration" />
+                <ScalarProperty Name="StreamingFolder" ColumnName="StreamingFolder" />
+                <ScalarProperty Name="LiveSource" ColumnName="LiveSource" />
+                <ScalarProperty Name="IsStreaming" ColumnName="IsStreaming" />
+                <ScalarProperty Name="IsChangeFile" ColumnName="IsChangeFile" />
+                <ScalarProperty Name="PlayTime" ColumnName="PlayTime" />
+                <ScalarProperty Name="ChannelID" ColumnName="ChannelID" />
+                <ScalarProperty Name="LiveType" ColumnName="LiveType" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="UnitID" ColumnName="UnitID" />
+                <ScalarProperty Name="LiveID" ColumnName="LiveID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Program">
+            <EntityTypeMapping TypeName="Model.Program">
+              <MappingFragment StoreEntitySet="Program">
+                <ScalarProperty Name="ForwardUrl" ColumnName="ForwardUrl" />
+                <ScalarProperty Name="ProgramType" ColumnName="ProgramType" />
+                <ScalarProperty Name="LoopNumber" ColumnName="LoopNumber" />
+                <ScalarProperty Name="PlayingSourceID" ColumnName="PlayingSourceID" />
+                <ScalarProperty Name="NumberOrder" ColumnName="NumberOrder" />
+                <ScalarProperty Name="Title" ColumnName="Title" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="CreatedUser" ColumnName="CreatedUser" />
+                <ScalarProperty Name="SplitedFolder" ColumnName="SplitedFolder" />
+                <ScalarProperty Name="Duration" ColumnName="Duration" />
+                <ScalarProperty Name="FileUrl" ColumnName="FileUrl" />
+                <ScalarProperty Name="FileName" ColumnName="FileName" />
+                <ScalarProperty Name="ExecuteDate" ColumnName="ExecuteDate" />
+                <ScalarProperty Name="ScheduleDayID" ColumnName="ScheduleDayID" />
+                <ScalarProperty Name="UnitID" ColumnName="UnitID" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="ProgramID" ColumnName="ProgramID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Device">
+            <EntityTypeMapping TypeName="Model.Device">
+              <MappingFragment StoreEntitySet="Device">
+                <ScalarProperty Name="IsChangeLevelSwitch" ColumnName="IsChangeLevelSwitch" />
+                <ScalarProperty Name="LevelSwitch" ColumnName="LevelSwitch" />
+                <ScalarProperty Name="SystemResetTime" ColumnName="SystemResetTime" />
+                <ScalarProperty Name="GpsLoc" ColumnName="GpsLoc" />
+                <ScalarProperty Name="CmdID" ColumnName="CmdID" />
+                <ScalarProperty Name="ConnType" ColumnName="ConnType" />
+                <ScalarProperty Name="ChangeConn" ColumnName="ChangeConn" />
+                <ScalarProperty Name="ProSmsID" ColumnName="ProSmsID" />
+                <ScalarProperty Name="SimSer" ColumnName="SimSer" />
+                <ScalarProperty Name="Sound" ColumnName="Sound" />
+                <ScalarProperty Name="IsSupportFm" ColumnName="IsSupportFm" />
+                <ScalarProperty Name="IsFmStart" ColumnName="IsFmStart" />
+                <ScalarProperty Name="IsFmFreq" ColumnName="IsFmFreq" />
+                <ScalarProperty Name="FmFreq" ColumnName="FmFreq" />
+                <ScalarProperty Name="IsFmSwitchOff" ColumnName="IsFmSwitchOff" />
+                <ScalarProperty Name="IsFmSwitchOn" ColumnName="IsFmSwitchOn" />
+                <ScalarProperty Name="DeviceType" ColumnName="DeviceType" />
+                <ScalarProperty Name="LastSyncDate" ColumnName="LastSyncDate" />
+                <ScalarProperty Name="IsRequestForceStop" ColumnName="IsRequestForceStop" />
+                <ScalarProperty Name="FullDeviceCode" ColumnName="FullDeviceCode" />
+                <ScalarProperty Name="Timer" ColumnName="Timer" />
+                <ScalarProperty Name="IsChangeTimer" ColumnName="IsChangeTimer" />
+                <ScalarProperty Name="IsStoping" ColumnName="IsStoping" />
+                <ScalarProperty Name="NoVOV" ColumnName="NoVOV" />
+                <ScalarProperty Name="SmsTime" ColumnName="SmsTime" />
+                <ScalarProperty Name="SmsScheduleID" ColumnName="SmsScheduleID" />
+                <ScalarProperty Name="SyncTime" ColumnName="SyncTime" />
+                <ScalarProperty Name="IsSMS" ColumnName="IsSMS" />
+                <ScalarProperty Name="Bitrate" ColumnName="Bitrate" />
+                <ScalarProperty Name="Volume" ColumnName="Volume" />
+                <ScalarProperty Name="IsRequestStart" ColumnName="IsRequestStart" />
+                <ScalarProperty Name="IsRequestStop" ColumnName="IsRequestStop" />
+                <ScalarProperty Name="Version" ColumnName="Version" />
+                <ScalarProperty Name="IsSendVersion" ColumnName="IsSendVersion" />
+                <ScalarProperty Name="IsChangeDomain" ColumnName="IsChangeDomain" />
+                <ScalarProperty Name="IsChangeSyncTime" ColumnName="IsChangeSyncTime" />
+                <ScalarProperty Name="IsChangeVolume" ColumnName="IsChangeVolume" />
+                <ScalarProperty Name="IsShutdown" ColumnName="IsShutdown" />
+                <ScalarProperty Name="OSPath" ColumnName="OSPath" />
+                <ScalarProperty Name="CreateDate" ColumnName="CreateDate" />
+                <ScalarProperty Name="UnitID" ColumnName="UnitID" />
+                <ScalarProperty Name="IsRestart" ColumnName="IsRestart" />
+                <ScalarProperty Name="IsUpdateOS" ColumnName="IsUpdateOS" />
+                <ScalarProperty Name="IsOnline" ColumnName="IsOnline" />
+                <ScalarProperty Name="SimNumber" ColumnName="SimNumber" />
+                <ScalarProperty Name="ManagerPhone" ColumnName="ManagerPhone" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="ManagerName" ColumnName="ManagerName" />
+                <ScalarProperty Name="DeviceName" ColumnName="DeviceName" />
+                <ScalarProperty Name="DeviceCode" ColumnName="DeviceCode" />
+                <ScalarProperty Name="DeviceID" ColumnName="DeviceID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
         </EntityContainerMapping>
       </Mapping>
     </edmx:Mappings>
@@ -1931,7 +1928,7 @@
         <DesignerProperty Name="ValidateOnBuild" Value="true" />
         <DesignerProperty Name="EnablePluralization" Value="false" />
         <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
-        <DesignerProperty Name="UseLegacyProvider" Value="True" />
+        <DesignerProperty Name="UseLegacyProvider" Value="False" />
         <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
       </DesignerInfoPropertySet>
     </Options>

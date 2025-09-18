@@ -28,7 +28,6 @@ namespace Model
         public virtual DbSet<ActionCat> ActionCat { get; set; }
         public virtual DbSet<ActionLog> ActionLog { get; set; }
         public virtual DbSet<Command> Command { get; set; }
-        public virtual DbSet<Device> Device { get; set; }
         public virtual DbSet<DeviceCmd> DeviceCmd { get; set; }
         public virtual DbSet<DeviceConfig> DeviceConfig { get; set; }
         public virtual DbSet<DeviceLog> DeviceLog { get; set; }
@@ -37,7 +36,6 @@ namespace Model
         public virtual DbSet<DeviceSms> DeviceSms { get; set; }
         public virtual DbSet<FileStorage> FileStorage { get; set; }
         public virtual DbSet<ForwardChanel> ForwardChanel { get; set; }
-        public virtual DbSet<Live> Live { get; set; }
         public virtual DbSet<LiveDevice> LiveDevice { get; set; }
         public virtual DbSet<LiveFile> LiveFile { get; set; }
         public virtual DbSet<LiveStreaming> LiveStreaming { get; set; }
@@ -46,7 +44,6 @@ namespace Model
         public virtual DbSet<OrderConfig> OrderConfig { get; set; }
         public virtual DbSet<Permission> Permission { get; set; }
         public virtual DbSet<PlayingSource> PlayingSource { get; set; }
-        public virtual DbSet<Program> Program { get; set; }
         public virtual DbSet<ProgramChanel> ProgramChanel { get; set; }
         public virtual DbSet<ProgramLoop> ProgramLoop { get; set; }
         public virtual DbSet<ProMessage> ProMessage { get; set; }
@@ -64,5 +61,8 @@ namespace Model
         public virtual DbSet<User> User { get; set; }
         public virtual DbSet<UserRole> UserRole { get; set; }
         public virtual DbSet<Voice> Voice { get; set; }
+        public virtual DbSet<Live> Live { get; set; }
+        public virtual DbSet<Program> Program { get; set; }
+        public virtual DbSet<Device> Device { get; set; }
     }
 }

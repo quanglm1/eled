@@ -26,9 +26,8 @@ namespace Model
         public Nullable<int> LiveSource { get; set; }
         public string StreamingFolder { get; set; }
         public Nullable<double> TotalDuration { get; set; }
-        public string Url { get; set; }
         public Nullable<int> PlayType { get; set; }
-        public string SourceNewsID { get; set; }
+        public string Url { get; set; }
         public Nullable<double> ThoiLuongPhat { get; set; }
         public string BanTinID { get; set; }
     }

@@ -132,7 +132,7 @@ namespace eStream.Controllers
                 model.Bitrate = device.Bitrate;
                 model.IsSMS = device.IsSMS.GetValueOrDefault() == GlobalConstant.IS_ACTIVE ? true : false;
                 model.DeviceName = device.DeviceName;
-                model.NoVov = device.NoVov;
+                model.NoVov = device.NoVOV;
                 model.Timer = device.Timer;
                 // cac list du lieu
                 List<SelectListItem> listBitrate = new List<SelectListItem>();
@@ -167,7 +167,7 @@ namespace eStream.Controllers
                 device.SyncTime = model.SyncTime;
                 device.Bitrate = model.Bitrate;
                 device.IsSMS = null;
-                device.NoVov = model.NoVov;
+                device.NoVOV = model.NoVov;
                 device.Timer = model.Timer;
                 if (model.IsSMS)
                 {

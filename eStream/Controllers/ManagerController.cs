@@ -27,6 +27,53 @@ namespace eStream.Controllers
             return View("index");
         }
 
+        public JsonResult SwitchLevel(int deviceId, int level)
+        {
+            UserInfoBO user = SessionManager.GetUserInfoBO();
+            if (user.IsSupperAdmin.GetValueOrDefault() != GlobalConstant.IS_ACTIVE
+                && user.IsAdmin.GetValueOrDefault() != GlobalConstant.IS_ACTIVE)
+            {
+                throw new BusinessException("Bạn không có quyền thực hiện các thao tác với các thiết bị vừa chọn, vui lòng kiểm tra lại");
+            }
+
+            if (level < 1 || level > 5)
+            {
+                throw new BusinessException("Cấp độ chuyển đổi không hợp lệ, vui lòng kiểm tra lại");
+            }
+
+            var deviceIds = new List<int> { deviceId }.ToArray();
+            this.CheckDevicePermission(deviceIds);
+            List<int> listDeviceID = deviceIds.Distinct().ToList();
+            List<Device> listDevice = _context.Device.Where(x => listDeviceID.Contains(x.DeviceID)).ToList();
+            foreach (Device device in listDevice)
+            {
+                device.LevelSwitch = level;
+                device.IsChangeLevelSwitch = GlobalConstant.IS_ACTIVE;
+                short command = 0;
+                switch(level)
+                {
+                    case 1:
+                        command = GlobalConstant.DEVICE_COMMAND_SWITCH_LEVEL1;
+                        break;
+                    case 2:
+                        command = GlobalConstant.DEVICE_COMMAND_SWITCH_LEVEL2;
+                        break;
+                    case 3:
+                        command = GlobalConstant.DEVICE_COMMAND_SWITCH_LEVEL3;
+                        break;
+                    case 4:
+                        command = GlobalConstant.DEVICE_COMMAND_SWITCH_LEVEL4;
+                        break;
+                    case 5:
+                        command = GlobalConstant.DEVICE_COMMAND_SWITCH_LEVEL5;
+                        break;
+                }
+                DeviceCommandCaching.AddCommand(device.DeviceID, command);
+            }
+            _context.SaveChanges();
+            return Json("Cập nhật cấp độ của thiết bị thành công", JsonRequestBehavior.AllowGet);
+        }
+
         public JsonResult SendVersion(int[] deviceIds)
         {
             UserInfoBO user = SessionManager.GetUserInfoBO();
@@ -423,7 +470,7 @@ namespace eStream.Controllers
                 model.Bitrate = device.Bitrate;
                 model.IsSMS = device.IsSMS.GetValueOrDefault() == GlobalConstant.IS_ACTIVE ? true : false;
                 model.DeviceName = device.DeviceName;
-                model.NoVov = device.NoVov;
+                model.NoVov = device.NoVOV;
                 model.ConnType = device.ConnType;
                 model.Timer = device.Timer;
                 model.Timeout = timeout;
@@ -475,7 +522,7 @@ namespace eStream.Controllers
                 device.Bitrate = model.Bitrate;
                 device.IsSMS = null;
                 device.IsSupportFm = null;
-                device.NoVov = model.NoVov;
+                device.NoVOV = model.NoVov;
                 device.ConnType = model.ConnType;
                 device.Timer = model.Timer;
                 if (model.IsSMS)

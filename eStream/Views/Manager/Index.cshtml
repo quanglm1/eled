@@ -474,19 +474,29 @@
                     $('#status3_' + status.ID).attr('class', 'label badge label-default');
                     $('#status4_' + status.ID).attr('class', 'label badge label-default');
                     $('#status5_' + status.ID).attr('class', 'label badge label-default');
-                    if (status.LevelSwitch == 1){
+                    $('#status1_' + status.ID).text('Tắt');
+                    $('#status2_' + status.ID).text('Tắt');
+                    $('#status3_' + status.ID).text('Tắt');
+                    $('#status4_' + status.ID).text('Tắt');
+                    $('#status5_' + status.ID).text('Tắt');
+                    if (status.LevelSwitch == 1) {
+                        $('#status1_' + status.ID).text('Bật');
                         $('#status1_' + status.ID).attr('class', 'label badge label-success');
                     }
-                    if (status.LevelSwitch == 2){
+                    if (status.LevelSwitch == 2) {
+                        $('#status2_' + status.ID).text('Bật');
                         $('#status2_' + status.ID).attr('class', 'label badge label-primary');
                     }
-                    if (status.LevelSwitch == 2){
+                    if (status.LevelSwitch == 3) {
+                        $('#status3_' + status.ID).text('Bật');
                         $('#status3_' + status.ID).attr('class', 'label badge label-info');
                     }
-                    if (status.LevelSwitch == 2){
+                    if (status.LevelSwitch == 4) {
+                        $('#status4_' + status.ID).text('Bật');
                         $('#status4_' + status.ID).attr('class', 'label badge label-warning');
                     }
-                    if (status.LevelSwitch == 2){
+                    if (status.LevelSwitch == 5) {
+                        $('#status5_' + status.ID).text('Bật');
                         $('#status5_' + status.ID).attr('class', 'label badge label-danger');
                     }
                     $('#online_' + status.ID).attr('class', '');

@@ -47,7 +47,7 @@ namespace Model
         public Nullable<int> SyncTime { get; set; }
         public Nullable<int> SmsScheduleID { get; set; }
         public Nullable<System.DateTime> SmsTime { get; set; }
-        public Nullable<int> NoVov { get; set; }
+        public Nullable<int> NoVOV { get; set; }
         public Nullable<int> IsStoping { get; set; }
         public Nullable<int> IsChangeTimer { get; set; }
         public Nullable<int> Timer { get; set; }
@@ -57,17 +57,16 @@ namespace Model
         public Nullable<int> DeviceType { get; set; }
         public Nullable<int> IsFmSwitchOn { get; set; }
         public Nullable<int> IsFmSwitchOff { get; set; }
+        public Nullable<double> FmFreq { get; set; }
+        public Nullable<int> IsFmFreq { get; set; }
         public Nullable<int> IsFmStart { get; set; }
         public Nullable<int> IsSupportFm { get; set; }
         public string Sound { get; set; }
-        public Nullable<double> FmFreq { get; set; }
-        public Nullable<int> IsFmFreq { get; set; }
         public string SimSer { get; set; }
         public Nullable<int> ProSmsID { get; set; }
         public Nullable<int> ChangeConn { get; set; }
         public string ConnType { get; set; }
         public Nullable<int> CmdID { get; set; }
-        public Nullable<int> NoVOV { get; set; }
         public string GpsLoc { get; set; }
         public Nullable<System.DateTime> SystemResetTime { get; set; }
         public Nullable<int> LevelSwitch { get; set; }

@@ -21,95 +21,72 @@
     if (paginate.Count > 0)
     {
         var gridColumns = new List<WebGridColumn>();
-        gridColumns.Add(grid.Column("", "", format: @<text><input type="checkbox" onclick="checkOne(this)" value="@item.DeviceID" name="deviceIds" class="cbx" /></text>, style: "with-5"));
+        gridColumns.Add(grid.Column("", "", format: @<text>
+    <input type="checkbox" onclick="checkOne(this)" value="@item.DeviceID" name="deviceIds" class="cbx" />
+        </text>, style: "with-5"));
 gridColumns.Add(grid.Column(header: "Tên biển báo", format: @<text>
     @item.DeviceNameWithVolume
     @{
         var maxS = item.MaxS;
     }
-    
 </text>));
 gridColumns.Add(grid.Column(header: "Cấp I", style: "with-10", format: @<text>
-    @if (item.LevelSwitch == 1)
-    {
-        <span class="label badge label-success" id="status1_@item.DeviceID" style="width:40px">Bật</span>
-    }
-    else
-    {
-        <span class="label badge label-default" id="status1_@item.DeviceID" style="width:40px">Tắt</span>
-    }
+    <button class="label badge @(item.LevelSwitch == 1 ? "label-success" : "label-default")"
+            id="status1_@item.DeviceID"
+            style="width: 40px; border-width: 1px; border-style: solid; border-color: #ccc; border-radius: 4px; font-size: 12px;"
+            onclick="switchLevel(@item.DeviceID, 1)">
+        @(item.LevelSwitch == 1 ? "Bật" : "Tắt")
+    </button>
 </text>));
 gridColumns.Add(grid.Column(header: "Cấp II", style: "with-10", format: @<text>
-    @if (item.LevelSwitch == 2)
-    {
-        <span class="label badge label-primary" id="status2_@item.DeviceID" style="width:40px">Bật</span>
-    }
-    else
-    {
-        <span class="label badge label-default" id="status2_@item.DeviceID" style="width:40px">Tắt</span>
-    }
+    <button class="label badge @(item.LevelSwitch == 2 ? "label-primary" : "label-default")"
+            id="status2_@item.DeviceID"
+            style="width: 40px; border-width: 1px; border-style: solid; border-color: #ccc; border-radius: 4px; font-size: 12px;"
+            onclick="switchLevel(@item.DeviceID, 2)">
+        @(item.LevelSwitch == 2 ? "Bật" : "Tắt")
+    </button>
 </text>));
 gridColumns.Add(grid.Column(header: "Cấp III", style: "with-10", format: @<text>
-    @if (item.LevelSwitch == 3)
-    {
-        <span class="label badge label-info" id="status3_@item.DeviceID" style="width:40px">Bật</span>
-    }
-    else
-    {
-        <span class="label badge label-info" id="status3_@item.DeviceID" style="width:40px">Bật</span>
-    }
+    <button class="label badge @(item.LevelSwitch == 3 ? "label-info" : "label-default")"
+            id="status3_@item.DeviceID"
+            style="width: 40px; border-width: 1px; border-style: solid; border-color: #ccc; border-radius: 4px; font-size: 12px;"
+            onclick="switchLevel(@item.DeviceID, 3)">
+        @(item.LevelSwitch == 3 ? "Bật" : "Tắt")
+    </button>
 </text>));
 gridColumns.Add(grid.Column(header: "Cấp IV", style: "with-10", format: @<text>
-    @if (item.LevelSwitch == 4)
-    {
-        <span class="label badge label-warning" id="status4_@item.DeviceID" style="width:40px">Bật</span>
-    }
-    else
-    {
-        <span class="label badge label-default" id="status4_@item.DeviceID" style="width:40px">Tắt</span>
-    }
+    <button class="label badge @(item.LevelSwitch == 4 ? "label-warning" : "label-default")"
+            id="status4_@item.DeviceID"
+            style="width: 40px; border-width: 1px; border-style: solid; border-color: #ccc; border-radius: 4px; font-size: 12px; "
+            onclick="switchLevel(@item.DeviceID, 4)">
+        @(item.LevelSwitch == 4 ? "Bật" : "Tắt")
+    </button>
 </text>));
 gridColumns.Add(grid.Column(header: "Cấp V", style: "with-10", format: @<text>
-    @if (item.LevelSwitch == 5)
-    {
-        <span class="label badge label-danger" id="status5_@item.DeviceID" style="width:40px">Bật</span>
-    }
-    else
-    {
-        <span class="label badge label-default" id="status5_@item.DeviceID" style="width:40px">Tắt</span>
-    }
+    <button class="label badge @(item.LevelSwitch == 5 ? "label-danger" : "label-default")"
+            id="status5_@item.DeviceID"
+            style="width:40px; border-width:1px; border-style:solid; border-color:#ccc; border-radius:4px; font-size:12px;"
+            onclick="switchLevel(@item.DeviceID, 5)">
+        @(item.LevelSwitch == 5 ? "Bật" : "Tắt")
+    </button>
 </text>));
 gridColumns.Add(grid.Column(header: "Kết nối", style: "with-10", format: @<text>
     @if (item.StatusBO.IsOnline == GlobalConstant.IS_ACTIVE)
     {
-        <span class="label badge label-primary" id="online_@item.DeviceID" style="width:40px">Có</span>
+        <button class="label badge label-primary" id="online_@item.DeviceID" style="width: 50px; border-width: 1px; border-style: solid; border-color: #ccc; border-radius: 4px; font-size: 12px;">Có</button>
     }
     else
     {
-        <span class="label badge label-default" id="online_@item.DeviceID" style="width:40px">Không</span>
+        <button class="label badge label-default" id="online_@item.DeviceID" style="width: 50px; border-width: 1px; border-style: solid; border-color: #ccc; border-radius: 4px; font-size: 12px;">Không</button>
     }
 </text>));
 gridColumns.Add(grid.Column(header: "Sử dụng", style: "with-10", format: @<text>
     <div id="netdisClass_@item.DeviceID" class="@item.DeviceExt.Display.ClassDis"></div><div id="netdisText_@item.DeviceID">@item.DeviceExt.Display.SortDis</div>
 </text>));
 gridColumns.Add(grid.Column(header: "Thao tác", style: "with-15", format: @<text>
-    <a href="javascript:void(0)" id="btnChangeVolumeSlider_@item.DeviceID" rel="popover">
-        <i class="fa fa-volume-up" style="font-size:14px"></i> @item.Volume
-    </a>
-    <script>
-            $(document).ready(function () {
-                $("#btnChangeVolumeSlider_@item.DeviceID").popover({
-                    html: true,
-                    animation: false,
-                    content: '<input type="range" class="slider" style="background-image:-webkit-gradient(linear, left top, right top, color-stop(@item.VolumePercent, #1c84c6), color-stop(@item.VolumePercent, #C5C5C5))" id="range_@item.DeviceID" value="@item.Volume" onchange="setVolume(this, @item.DeviceID)" oninput="showVal(this, @item.DeviceID)" slider_device="@item.DeviceID" data-orientation="vertical" min="0" max="100" step="1" />',
-                    placement: "top"
-                });
-            });
-    </script>
-	
     <a href="javascript:void(0)" onclick="viewInfo(@item.DeviceID)" data-toggle="modal" data-target="#modal-info" title="Thông tin thiết bị"><i class="fa fa-info-circle" style="font-size:18px"></i></a>
-    
-    
+
+
     <a href="javascript:void(0)" onclick="viewLog(@item.DeviceID)" data-toggle="modal" data-target="#modal-log" title="Xem log thiết bị"><i class="fa fa-history" style="font-size:18px"></i></a>
     @if (item.DeviceExt.Loc != null && item.DeviceExt.Loc.Lat != "" && item.DeviceExt.Loc.Long != "")
     {
@@ -119,18 +96,18 @@ gridColumns.Add(grid.Column(header: "Thao tác", style: "with-15", format: @<tex
     {
         <a id="viewLoc_@item.DeviceID" onclick="viewLoc(this, '@item.DeviceName','@item.DeviceExt.Loc.Lat', '@item.DeviceExt.Loc.Long')" class="disabled-icon" title="Xem vị trí thiết bị"><i class="fa fa-map-marker" style="font-size:18px"></i></a>
     }
-    
-	@if (user.IsSupperAdmin.GetValueOrDefault() == GlobalConstant.IS_ACTIVE)
+
+    @if (user.IsSupperAdmin.GetValueOrDefault() == GlobalConstant.IS_ACTIVE)
     {
-		if (item.DeviceExt.ProName != "")
-		{
-			<a id="viewSms_@item.DeviceID" onclick="viewSms(this, @item.DeviceID)" title="Quản lý SMS của thiết bị"><i class="fa fa-telegram" style="font-size:18px"></i></a>
-		}
-		else
-		{
-			<a id="viewSms_@item.DeviceID" onclick="viewSms(this, @item.DeviceID)" class="disabled-icon" title="Quản lý SMS của thiết bị"><i class="fa fa-telegram" style="font-size:18px"></i></a>
-		}
-    
+        if (item.DeviceExt.ProName != "")
+        {
+            <a id="viewSms_@item.DeviceID" onclick="viewSms(this, @item.DeviceID)" title="Quản lý SMS của thiết bị"><i class="fa fa-telegram" style="font-size:18px"></i></a>
+        }
+        else
+        {
+            <a id="viewSms_@item.DeviceID" onclick="viewSms(this, @item.DeviceID)" class="disabled-icon" title="Quản lý SMS của thiết bị"><i class="fa fa-telegram" style="font-size:18px"></i></a>
+        }
+
         <a id="viewCmd_@item.DeviceID" onclick="viewCmd(this, @item.DeviceID)" title="Quản lý lệnh của thiết bị"><i class="fa fa-square-o" style="font-size:18px"></i></a>
     }
 </text>));
@@ -164,32 +141,6 @@ else
 }
 
 <script type="text/javascript">
-
-    function showVal(item, deviceID) {
-        var val = (item.value - $(item).attr('min')) / ($(item).attr('max') - $(item).attr('min'));
-        $(item).css('background-image',
-            '-webkit-gradient(linear, left top, right top, '
-            + 'color-stop(' + val + ', #1c84c6), '
-            + 'color-stop(' + val + ', #C5C5C5)'
-            + ')'
-        );
-        $('#btnChangeVolumeSlider_' + deviceID).html('<i class="fa fa-volume-up" style="font-size:14px;"></i> ' + item.value);
-    }
-
-    function setVolume(item, deviceID) {
-        $.ajax({
-            type: "POST",
-            url: '@Url.Action("SaveVolume", "Manager")',
-            data: { "DeviceID": deviceID, "Volume": item.value },
-            success: function (msg) {
-                CommonJS.alert(msg);
-            },
-            error: function (e) {
-                CommonJS.alert(e.responseText);
-            }
-        });
-    }
-
     function markCheck() {
         if ($("#gridDevice tbody input:checkbox[name='deviceIds']:checked").length == $("#gridDevice tbody input:checkbox[name='deviceIds']").length) {
             $("#iAll").attr("class", "fa fa-check-square-o");
@@ -198,5 +149,20 @@ else
             $("#iAll").attr("class", "fa fa-square-o");
             $("#iAll").parent().attr("onclick", "checkAll(this, true)");
         }
+    }
+
+    function switchLevel(deviceID, level, newState) {
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("SwitchLevel", "Manager")',
+            data: { "deviceId": deviceID, "level": level },
+            success: function (msg) {
+                CommonJS.alert(msg);
+                refreshStatus();
+            },
+            error: function (e) {
+                CommonJS.alert(e.responseText);
+            }
+        });
     }
 </script>

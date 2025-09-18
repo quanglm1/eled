@@ -62,7 +62,7 @@ namespace eStream.Controllers
                                 Volume = GlobalConstant.DEFAULT_VOLUME,
                                 SyncTime = GlobalConstant.DEFAULT_SYNC_TIME,
                                 Bitrate = GlobalConstant.BITRATE_128,
-                                NoVov = 0,
+                                NoVOV = 0,
                                 Version = request.version,
                                 SimSer = FormatSimSer(request.sim_ser),
                                 LastSyncDate = DateTime.Now.Date
@@ -224,6 +224,21 @@ namespace eStream.Controllers
                                             case GlobalConstant.DEVICE_COMMAND_TURN_OFF_FM:
                                                 device.IsFmSwitchOff = null;
                                                 break;
+                                            case GlobalConstant.DEVICE_COMMAND_SWITCH_LEVEL1:
+                                                device.IsChangeLevelSwitch = null;
+                                                break;
+                                            case GlobalConstant.DEVICE_COMMAND_SWITCH_LEVEL2:
+                                                device.IsChangeLevelSwitch = null;
+                                                break;
+                                            case GlobalConstant.DEVICE_COMMAND_SWITCH_LEVEL3:
+                                                device.IsChangeLevelSwitch = null;
+                                                break;
+                                            case GlobalConstant.DEVICE_COMMAND_SWITCH_LEVEL4:
+                                                device.IsChangeLevelSwitch = null;
+                                                break;
+                                            case GlobalConstant.DEVICE_COMMAND_SWITCH_LEVEL5:
+                                                device.IsChangeLevelSwitch = null;
+                                                break;
                                         }
                                     }
                                     if (addLog)
@@ -262,6 +277,12 @@ namespace eStream.Controllers
                             VersionDto version = new VersionDto();
                             version.version = true;
                             listCommand.Add(version);
+                        }
+                        if (device.LevelSwitch > 0 && device.IsChangeLevelSwitch.GetValueOrDefault() == GlobalConstant.IS_ACTIVE)
+                        {
+                            SwitchLevelDto level = new SwitchLevelDto();
+                            level.levelswitch = device.LevelSwitch.GetValueOrDefault();
+                            listCommand.Add(level);
                         }
                         if (device.IsUpdateOS.GetValueOrDefault() == GlobalConstant.IS_ACTIVE)
                         {
@@ -798,6 +819,12 @@ namespace eStream.Controllers
                             listCommand.Add(shutdown);
                             device.IsShutdown = null;
                             StreamingCaching.RemoveStreamingInfo(device.DeviceID);
+                        }
+                        if (!StreamingCaching.IsOnline(device.DeviceID))
+                        {
+                            SwitchLevelDto level = new SwitchLevelDto();
+                            level.levelswitch = device.LevelSwitch.GetValueOrDefault();
+                            listCommand.Add(level);
                         }
                         StreamingCaching.SetIsOnline(device.DeviceID, true);
                         if (nowPlaying != null)

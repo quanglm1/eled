@@ -31,6 +31,5 @@ namespace Model
         public Nullable<int> LoopNumber { get; set; }
         public string ProgramType { get; set; }
         public string ForwardUrl { get; set; }
-        public string SourceNewsID { get; set; }
     }
 }

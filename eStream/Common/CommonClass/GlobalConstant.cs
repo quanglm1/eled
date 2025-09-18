@@ -170,6 +170,11 @@ namespace eStream.Common.CommonClass
         public const short DEVICE_COMMAND_TIMER = 24;
         public const short DEVICE_COMMAND_TURN_ON_FM = 25;
         public const short DEVICE_COMMAND_TURN_OFF_FM = 26;
+        public const short DEVICE_COMMAND_SWITCH_LEVEL1 = 27;
+        public const short DEVICE_COMMAND_SWITCH_LEVEL2 = 28;
+        public const short DEVICE_COMMAND_SWITCH_LEVEL3 = 29;
+        public const short DEVICE_COMMAND_SWITCH_LEVEL4 = 30;
+        public const short DEVICE_COMMAND_SWITCH_LEVEL5 = 31;
 
         public static List<string> CONNECTION_TYPES = new List<string> { CONN_TYPE_3G, CONN_TYPE_4G, CONN_TYPE_AUTO };
 
