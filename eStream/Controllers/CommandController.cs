@@ -820,7 +820,7 @@ namespace eStream.Controllers
                             device.IsShutdown = null;
                             StreamingCaching.RemoveStreamingInfo(device.DeviceID);
                         }
-                        if (!StreamingCaching.IsOnline(device.DeviceID))
+                        if (request.levelswitch ?? false)
                         {
                             SwitchLevelDto level = new SwitchLevelDto();
                             level.levelswitch = device.LevelSwitch.GetValueOrDefault();

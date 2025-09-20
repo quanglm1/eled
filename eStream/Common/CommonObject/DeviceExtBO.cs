@@ -25,6 +25,8 @@ namespace eStream.Common.CommonObject
         public int Streaming { get; set; }
         public string IP { get; set; }
 
+        public Loc Loc => GetLoc(GpsLoc);
+
         public ExtDisplay Display
         {
             get
@@ -56,38 +58,37 @@ namespace eStream.Common.CommonObject
             }
         }
 
-        public Loc Loc
+        public static Loc GetLoc(string gps)
         {
-            get
+            if (string.IsNullOrWhiteSpace(gps))
             {
-                if (string.IsNullOrWhiteSpace(GpsLoc))
+                return new Loc
                 {
-                    return new Loc
-                    {
-                        Lat = "",
-                        Long = "",
-                    };
-                }
-                var ar = GpsLoc.Split(',');
-                var lat = ar[1];
-                lat = lat.Substring(0, lat.Length - 1);
-                var fLat = float.Parse(lat, CultureInfo.InvariantCulture.NumberFormat);
-                var lng = ar[2];
-                lng = lng.Substring(0, lng.Length - 1);
-                var fLng = float.Parse(lng, CultureInfo.InvariantCulture.NumberFormat);
-                var dmsLoc = new DmsLocation
-                {
-                    Latitude = new DmsPoint(fLat),
-                    Longitude = new DmsPoint(fLng)
+                    Lat = "",
+                    Long = "",
                 };
-                var loc = dmsLoc.Convert();
-                var l = new Loc
-                {
-                    Lat = loc.Latitude.ToString().Replace(",", "."),
-                    Long = loc.Longitude.ToString().Replace(",", ".")
-                };
-                return l;
             }
+            var ar = gps.Split(',');
+            var lat = ar[1];
+            lat = lat.Substring(0, lat.Length - 1);
+            var fLat = float.Parse(lat, CultureInfo.InvariantCulture.NumberFormat);
+            var lng = ar[2];
+            lng = lng.Substring(0, lng.Length - 1);
+            var fLng = float.Parse(lng, CultureInfo.InvariantCulture.NumberFormat);
+            var dmsLoc = new DmsLocation
+            {
+                Latitude = new DmsPoint(fLat),
+                Longitude = new DmsPoint(fLng)
+            };
+            var loc = dmsLoc.Convert();
+            var l = new Loc
+            {
+                ActualLat = loc.Latitude,
+                ActualLong = loc.Longitude,
+                Lat = loc.Latitude.ToString().Replace(",", "."),
+                Long = loc.Longitude.ToString().Replace(",", ".")
+            };
+            return l;
         }
     }
 
@@ -102,6 +103,8 @@ namespace eStream.Common.CommonObject
     {
         public string Lat { get; set; }
         public string Long { get; set; }
+        public float ActualLat { get; set; }
+        public float ActualLong { get; set; }
 
         public string Display()
         {

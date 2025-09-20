@@ -106,6 +106,7 @@ namespace eStream.Models
         public bool DisplayS4 { get { return string.IsNullOrWhiteSpace(S) ? false : S[3] == '1'; } }
         public bool IsSupportFm { get; set; }
         public int? LevelSwitch { get; set; }
+        public string GpsLoc { get; set; }
         public string FmUrl
         {
             get

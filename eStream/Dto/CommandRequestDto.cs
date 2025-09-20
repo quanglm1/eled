@@ -30,6 +30,7 @@ namespace eStream.Dto
         public string gps_loc { get; set; }
         public string sendsms { get; set; }
         public string consres { get; set; }
+        public bool? levelswitch { get; set; }
         public List<DeviceLogDto> listlog { get; set; }
     }
 }

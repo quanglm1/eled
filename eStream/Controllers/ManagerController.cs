@@ -766,6 +766,7 @@ namespace eStream.Controllers
                 SyncTime = x.SyncTime,
                 Bitrate = x.Bitrate,
                 Version = x.Version,
+                GpsLoc = x.GpsLoc,
                 IsSMS = x.IsSMS == GlobalConstant.IS_ACTIVE
             }).FirstOrDefault();
             if (model == null)
